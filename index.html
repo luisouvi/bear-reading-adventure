@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bear Reading Adventure · Edición Blox</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Tactile Roblox-inspired 3D blocky buttons */
+    .blox-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+    }
+    .blox-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+    }
+    .blox-card {
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+    }
+    .chunk-active {
+      transform: scale(1.06);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .bear-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5">
+  <div class="max-w-4xl mx-auto space-y-4">
+
+    <!-- Top HUD (Roblox / Bear Adventure style) -->
+    <header class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 blox-card">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="hud-bear-avatar" class="w-12 h-12 rounded-xl bg-amber-500/20 border-2 border-amber-500 flex items-center justify-center text-2xl shrink-0 bear-float" aria-hidden="true">
+            🐻
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate">Bear Reading Adventure</h1>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] truncate">Entrena tu velocidad de lectura · Nivel <span id="hud-level" class="font-bold text-[var(--foreground)]">1</span></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 rounded-xl">
+            <span class="text-base">🪙</span>
+            <span id="hud-coins" class="font-extrabold text-sm sm:text-base tabular-nums">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-xl" title="Racha de aciertos">
+            <span class="text-base">🔥</span>
+            <span id="hud-streak" class="font-extrabold text-sm sm:text-base tabular-nums">0</span>
+          </div>
+          <button id="btn-sound-toggle" type="button" class="blox-btn bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer" title="Activar o silenciar sonidos">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Navigation Tabs -->
+      <nav class="flex gap-2 mt-3 pt-3 border-t border-[var(--border)] overflow-x-auto pb-1" aria-label="Modos de juego">
+        <button data-tab="obby" class="tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-amber-500 text-slate-950">
+          🏃‍♂️ Obby de Frases
+        </button>
+        <button data-tab="doors" class="tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          🚪 Elige la Puerta
+        </button>
+        <button data-tab="flash" class="tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          ⚡ Palabra Relámpago
+        </button>
+        <button data-tab="shop" class="tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          🐻 Mi Oso y Tienda
+        </button>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+      <!-- ================= MODO 1: OBBY DE FRASES (FLUIDEZ POR BLOQUES) ================= -->
+      <section id="panel-obby" class="space-y-4">
+        <!-- Obby Progress Track -->
+        <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 blox-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-500">Misión <span id="obby-mission-num">1</span> de <span id="obby-mission-total">8</span></span>
+              <h2 id="obby-title" class="text-base sm:text-lg font-extrabold">El Puente de Miel</h2>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="text-[var(--muted-foreground)]">Velocidad guía:</span>
+              <button data-speed="1700" class="speed-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] cursor-pointer">🐢 Lento</button>
+              <button data-speed="1150" class="speed-btn px-2.5 py-1 rounded-lg border border-amber-500 bg-amber-500/20 cursor-pointer">🐻 Normal</button>
+              <button data-speed="750" class="speed-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] cursor-pointer">🚀 Turbo</button>
+            </div>
+          </div>
+
+          <!-- Visual Obby Stepping Stones -->
+          <div id="obby-track" class="grid grid-cols-8 gap-1.5 sm:gap-2 my-2" aria-label="Progreso en el Obby"></div>
+        </div>
+
+        <!-- Reading Stage -->
+        <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-5 sm:p-7 blox-card space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[var(--muted-foreground)]">
+            <span>💡 Lee cada bloque de color de un solo vistazo (sin parar en cada palabra).</span>
+            <span id="obby-timer" class="font-mono font-bold text-[var(--foreground)] bg-[var(--secondary)] px-2.5 py-1 rounded-lg">⏱️ 0.0 s</span>
+          </div>
+
+          <!-- Chunked Phrase Display -->
+          <div id="obby-chunks" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 py-4 min-h-[110px]">
+            <!-- Filled by JS -->
+          </div>
+
+          <!-- Best Time & Feedback -->
+          <div id="obby-feedback" class="hidden text-center p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-sm font-bold pop-in"></div>
+
+          <!-- Controls -->
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button id="btn-obby-pace" type="button" class="blox-btn bg-sky-500 text-white px-5 py-3 rounded-xl font-extrabold text-sm sm:text-base cursor-pointer">
+              ▶ Iniciar Guía
+            </button>
+            <button id="btn-obby-listen" type="button" class="blox-btn bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] px-5 py-3 rounded-xl font-extrabold text-sm sm:text-base cursor-pointer">
+              🔊 Escuchar al Oso
+            </button>
+            <button id="btn-obby-done" type="button" class="blox-btn bg-emerald-500 text-slate-950 px-6 py-3 rounded-xl font-extrabold text-sm sm:text-base cursor-pointer">
+              ✅ ¡Lo leí! (+15 🪙)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MODO 2: ELIGE LA PUERTA (COMPRENSIÓN RÁPIDA) ================= -->
+      <section id="panel-doors" class="hidden space-y-4">
+        <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-5 sm:p-7 blox-card space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-500">Reto <span id="door-num">1</span> · Comprensión rápida</span>
+            <button id="btn-door-listen" type="button" class="blox-btn bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+              🔊 Escuchar pista
+            </button>
+          </div>
+
+          <div class="bg-[var(--secondary)] border border-[var(--border)] rounded-2xl p-5 text-center">
+            <p id="door-clue" class="text-xl sm:text-2xl font-extrabold leading-relaxed tracking-wide">
+              <!-- Clue -->
+            </p>
+          </div>
+
+          <p class="text-center text-sm text-[var(--muted-foreground)] font-semibold">
+            ¿Qué puerta debe abrir el Oso? Toca la respuesta correcta:
+          </p>
+
+          <div id="door-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <!-- 3 blocky door buttons -->
+          </div>
+
+          <div id="door-feedback" class="hidden text-center p-3 rounded-xl text-sm font-bold pop-in"></div>
+        </div>
+      </section>
+
+      <!-- ================= MODO 3: PALABRA RELÁMPAGO (VELOCIDAD VISUAL) ================= -->
+      <section id="panel-flash" class="hidden space-y-4">
+        <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-5 sm:p-7 blox-card space-y-5 text-center">
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="font-bold text-amber-500 uppercase tracking-wider">Ronda <span id="flash-round">1</span> / 10</span>
+            <span id="flash-score" class="font-bold text-[var(--muted-foreground)]">Aciertos: 0</span>
+          </div>
+
+          <p class="text-sm text-[var(--muted-foreground)] font-semibold">
+            Mira la palabra gigante y toca rápido el bloque igual:
+          </p>
+
+          <div class="py-4">
+            <div id="flash-target" class="inline-block px-8 py-4 rounded-2xl bg-amber-500/20 border-2 border-amber-500 text-3xl sm:text-4xl font-black tracking-wider">
+              SALTA
+            </div>
+          </div>
+
+          <div id="flash-options" class="grid grid-cols-2 gap-3 sm:gap-4 max-w-lg mx-auto">
+            <!-- 4 options -->
+          </div>
+
+          <div id="flash-feedback" class="hidden p-3 rounded-xl text-sm font-bold pop-in"></div>
+        </div>
+      </section>
+
+      <!-- ================= MODO 4: MI OSO Y TIENDA ================= -->
+      <section id="panel-shop" class="hidden space-y-4">
+        <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-5 blox-card">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+            <div class="flex items-center gap-4">
+              <div id="shop-preview-emoji" class="w-16 h-16 rounded-2xl bg-amber-500/20 border-2 border-amber-500 flex items-center justify-center text-4xl bear-float">
+                🐻
+              </div>
+              <div>
+                <h2 class="text-lg font-extrabold" id="shop-preview-name">Oso Clásico</h2>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Gana 🪙 leyendo misiones para desbloquear trajes de Roblox & Bear.</p>
+              </div>
+            </div>
+            <button id="btn-reset-progress" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">
+              Reiniciar progreso
+            </button>
+          </div>
+
+          <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-4">
+            <!-- Skins -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // ==================== DATA ====================
+    const OBBY_MISSIONS = [
+      {
+        title: "El Puente de Miel",
+        chunks: ["El oso rojo", "salta muy alto", "por el puente", "de color azul."]
+      },
+      {
+        title: "La Llave Secreta",
+        chunks: ["Detrás del árbol", "hay una llave", "que abre", "el cofre dorado."]
+      },
+      {
+        title: "Carrera en el Obby",
+        chunks: ["Corre rápido", "sin tocar", "la lava caliente", "del suelo."]
+      },
+      {
+        title: "El Portal Mágico",
+        chunks: ["Al cruzar", "el portal verde,", "el oso llega", "a la ciudad."]
+      },
+      {
+        title: "Amigos del Bosque",
+        chunks: ["Dos osos amigos", "buscan monedas", "escondidas", "en la cueva."]
+      },
+      {
+        title: "Salto Espacial",
+        chunks: ["Con su cohete,", "el oso vuela", "hasta la luna", "de queso."]
+      },
+      {
+        title: "La Abeja Guardiana",
+        chunks: ["La abeja gigante", "cuida el tarro", "de miel dulce", "en la torre."]
+      },
+      {
+        title: "Victoria Final",
+        chunks: ["¡El oso campeón", "ganó la copa", "y celebró", "con un baile!"]
+      }
+    ];
+
+    const DOOR_CHALLENGES = [
+      {
+        clue: "El oso tiene mucha sed después de correr en el Obby. Necesita algo frío para beber.",
+        options: [
+          { label: "Botella de agua", emoji: "💧", correct: true },
+          { label: "Espada de fuego", emoji: "🗡️", correct: false },
+          { label: "Casco de hierro", emoji: "⛑️", correct: false }
+        ]
+      },
+      {
+        clue: "La cueva está muy oscura y el oso no ve el camino. ¿Qué objeto le da luz?",
+        options: [
+          { label: "Manzana roja", emoji: "🍎", correct: false },
+          { label: "Linterna brillante", emoji: "🔦", correct: true },
+          { label: "Moneda de oro", emoji: "🪙", correct: false }
+        ]
+      },
+      {
+        clue: "Hay un río muy ancho sin puente. El oso quiere cruzar por el agua sin mojarse.",
+        options: [
+          { label: "Barco pequeño", emoji: "⛵", correct: true },
+          { label: "Reloj de pared", emoji: "⏰", correct: false },
+          { label: "Libro grande", emoji: "📖", correct: false }
+        ]
+      },
+      {
+        clue: "Para abrir la puerta del castillo, el oso debe usar la llave que brilla como el sol.",
+        options: [
+          { label: "Llave negra", emoji: "🗝️", correct: false },
+          { label: "Llave dorada", emoji: "🔑", correct: true },
+          { label: "Llave de hielo", emoji: "❄️", correct: false }
+        ]
+      },
+      {
+        clue: "El oso quiere llegar a la nube más alta del mapa. ¿Qué necesita para volar?",
+        options: [
+          { label: "Mochila cohete", emoji: "🚀", correct: true },
+          { label: "Silla de madera", emoji: "🪑", correct: false },
+          { label: "Zapato viejo", emoji: "👞", correct: false }
+        ]
+      },
+      {
+        clue: "Un amigo oso está atrapado en una jaula. Hay que cortar la cuerda que cierra la puerta.",
+        options: [
+          { label: "Almohada suave", emoji: "🛏️", correct: false },
+          { label: "Tijeras afiladas", emoji: "✂️", correct: true },
+          { label: "Pelota de fútbol", emoji: "⚽", correct: false }
+        ]
+      }
+    ];
+
+    const FLASH_WORDS = [
+      "SALTA", "CORRE", "PUENTE", "MONEDA", "TESORO", "CUEVA",
+      "RÁPIDO", "AMIGO", "PORTAL", "LLAVE", "MIEL", "COHETE",
+      "ESCUDO", "BOSQUE", "SECRETO", "CAMPEÓN", "TORRE", "ESTRELLA"
+    ];
+
+    const SKINS = [
+      { id: "classic", name: "Oso Clásico", emoji: "🐻", price: 0, desc: "El héroe original de Bear Adventure." },
+      { id: "ninja", name: "Oso Ninja", emoji: "🥷", price: 30, desc: "Lee en silencio y salta como un rayo." },
+      { id: "astro", name: "Oso Astronauta", emoji: "🧑‍🚀", price: 60, desc: "Explora planetas y mapas espaciales." },
+      { id: "pirate", name: "Oso Pirata", emoji: "🏴‍☠️", price: 90, desc: "Busca cofres de palabras escondidas." },
+      { id: "robot", name: "Oso Bloxbot", emoji: "🤖", price: 120, desc: "Construido con bloques de máxima velocidad." },
+      { id: "king", name: "Oso Rey Dorado", emoji: "👑", price: 180, desc: "El maestro supremo de la lectura veloz." }
+    ];
+
+    // ==================== STATE ====================
+    const DEFAULT_STATE = {
+      coins: 0,
+      streak: 0,
+      obbyIndex: 0,
+      doorIndex: 0,
+      paceMs: 1150,
+      soundOn: true,
+      unlockedSkins: ["classic"],
+      equippedSkin: "classic",
+      bestTimes: {}
+    };
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("bear_reading_v1");
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : { ...DEFAULT_STATE };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
+    }
+    function saveState() {
+      try {
+        localStorage.setItem("bear_reading_v1", JSON.stringify(state));
+      } catch {}
+      renderHUD();
+    }
+
+    // ==================== AUDIO (Web Audio API + SpeechSynthesis) ====================
+    let audioCtx = null;
+    function playTone(freq, duration = 0.12, type = "sine", delay = 0) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        const start = audioCtx.currentTime + delay;
+        gain.gain.setValueAtTime(0.14, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+      } catch {}
+    }
+
+    function playCoinSound() {
+      playTone(880, 0.09, "triangle", 0);
+      playTone(1318, 0.18, "triangle", 0.08);
+    }
+
+    function playSuccessSound() {
+      playTone(523, 0.1, "triangle", 0);
+      playTone(659, 0.1, "triangle", 0.09);
+      playTone(784, 0.2, "triangle", 0.18);
+    }
+
+    function playErrorSound() {
+      playTone(260, 0.15, "sawtooth", 0);
+    }
+
+    function speakSpanish(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "es-ES";
+      utter.rate = state.paceMs > 1400 ? 0.8 : state.paceMs < 900 ? 1.05 : 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // ==================== HUD & TABS ====================
+    function renderHUD() {
+      const skin = SKINS.find(s => s.id === state.equippedSkin) || SKINS[0];
+      document.getElementById("hud-bear-avatar").textContent = skin.emoji;
+      document.getElementById("hud-coins").textContent = state.coins;
+      document.getElementById("hud-streak").textContent = state.streak;
+      const level = Math.floor(state.coins / 45) + 1;
+      document.getElementById("hud-level").textContent = level;
+      document.getElementById("btn-sound-toggle").textContent = state.soundOn ? "🔊" : "🔇";
+    }
+
+    document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+    });
+
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = {
+      obby: document.getElementById("panel-obby"),
+      doors: document.getElementById("panel-doors"),
+      flash: document.getElementById("panel-flash"),
+      shop: document.getElementById("panel-shop")
+    };
+
+    function switchTab(tabName) {
+      stopObbyPace();
+      Object.entries(panels).forEach(([k, el]) => {
+        el.classList.toggle("hidden", k !== tabName);
+      });
+      tabBtns.forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-amber-500 text-slate-950"
+          : "tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]";
+      });
+      if (tabName === "shop") renderShop();
+    }
+
+    tabBtns.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    // ==================== MODO 1: OBBY DE FRASES ====================
+    let paceInterval = null;
+    let timerInterval = null;
+    let obbyStartTime = null;
+    let activeChunkIdx = -1;
+
+    function renderObby() {
+      stopObbyPace();
+      const mission = OBBY_MISSIONS[state.obbyIndex % OBBY_MISSIONS.length];
+      document.getElementById("obby-mission-num").textContent = (state.obbyIndex % OBBY_MISSIONS.length) + 1;
+      document.getElementById("obby-mission-total").textContent = OBBY_MISSIONS.length;
+      document.getElementById("obby-title").textContent = mission.title;
+      document.getElementById("obby-feedback").classList.add("hidden");
+      document.getElementById("obby-timer").textContent = "⏱️ 0.0 s";
+
+      // Track
+      const track = document.getElementById("obby-track");
+      track.innerHTML = "";
+      const skin = SKINS.find(s => s.id === state.equippedSkin) || SKINS[0];
+      OBBY_MISSIONS.forEach((_, idx) => {
+        const step = document.createElement("button");
+        step.type = "button";
+        const isCurrent = idx === (state.obbyIndex % OBBY_MISSIONS.length);
+        const isDone = idx < (state.obbyIndex % OBBY_MISSIONS.length);
+        step.className = `h-9 rounded-xl font-bold text-xs flex items-center justify-center border cursor-pointer transition ${
+          isCurrent
+            ? "bg-amber-500 text-slate-950 border-amber-600 scale-105"
+            : isDone
+            ? "bg-emerald-500/25 border-emerald-500 text-emerald-500"
+            : "bg-[var(--secondary)] border-[var(--border)] text-[var(--muted-foreground)]"
+        }`;
+        step.textContent = isCurrent ? skin.emoji : isDone ? "✓" : idx + 1;
+        step.addEventListener("click", () => {
+          state.obbyIndex = idx;
+          saveState();
+          renderObby();
+        });
+        track.appendChild(step);
+      });
+
+      // Chunks
+      const chunksEl = document.getElementById("obby-chunks");
+      chunksEl.innerHTML = "";
+      mission.chunks.forEach((chunk, i) => {
+        const span = document.createElement("span");
+        span.dataset.chunkIdx = i;
+        span.className = "chunk-box px-4 py-2.5 rounded-2xl border-2 border-[var(--border)] bg-[var(--secondary)] text-xl sm:text-2xl font-extrabold tracking-wide transition-all duration-200";
+        span.textContent = chunk;
+        chunksEl.appendChild(span);
+      });
+
+      // Speed buttons highlight
+      document.querySelectorAll(".speed-btn").forEach(btn => {
+        const isSelected = Number(btn.dataset.speed) === state.paceMs;
+        btn.className = isSelected
+          ? "speed-btn px-2.5 py-1 rounded-lg border border-amber-500 bg-amber-500/20 font-bold cursor-pointer"
+          : "speed-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] cursor-pointer";
+      });
+    }
+
+    function stopObbyPace() {
+      if (paceInterval) clearInterval(paceInterval);
+      if (timerInterval) clearInterval(timerInterval);
+      paceInterval = null;
+      timerInterval = null;
+      activeChunkIdx = -1;
+      document.getElementById("btn-obby-pace").textContent = "▶ Iniciar Guía";
+      document.querySelectorAll(".chunk-box").forEach(el => {
+        el.classList.remove("chunk-active", "bg-amber-500", "text-slate-950", "border-amber-600");
+        el.classList.add("bg-[var(--secondary)]", "border-[var(--border)]");
+      });
+    }
+
+    function highlightChunk(idx) {
+      const boxes = document.querySelectorAll(".chunk-box");
+      boxes.forEach((el, i) => {
+        if (i === idx) {
+          el.classList.add("chunk-active", "bg-amber-500", "text-slate-950", "border-amber-600");
+          el.classList.remove("bg-[var(--secondary)]", "border-[var(--border)]");
+        } else {
+          el.classList.remove("chunk-active", "bg-amber-500", "text-slate-950", "border-amber-600");
+          el.classList.add("bg-[var(--secondary)]", "border-[var(--border)]");
+        }
+      });
+    }
+
+    document.querySelectorAll(".speed-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.paceMs = Number(btn.dataset.speed);
+        saveState();
+        renderObby();
+      });
+    });
+
+    document.getElementById("btn-obby-pace").addEventListener("click", () => {
+      if (paceInterval) {
+        stopObbyPace();
+        return;
+      }
+      const mission = OBBY_MISSIONS[state.obbyIndex % OBBY_MISSIONS.length];
+      obbyStartTime = performance.now();
+      activeChunkIdx = 0;
+      highlightChunk(0);
+      document.getElementById("btn-obby-pace").textContent = "⏹ Detener Guía";
+
+      timerInterval = setInterval(() => {
+        const secs = ((performance.now() - obbyStartTime) / 1000).toFixed(1);
+        document.getElementById("obby-timer").textContent = `⏱️ ${secs} s`;
+      }, 100);
+
+      paceInterval = setInterval(() => {
+        activeChunkIdx++;
+        if (activeChunkIdx >= mission.chunks.length) {
+          clearInterval(paceInterval);
+          paceInterval = null;
+          document.getElementById("btn-obby-pace").textContent = "▶ Repetir Guía";
+          highlightChunk(-1);
+        } else {
+          highlightChunk(activeChunkIdx);
+        }
+      }, state.paceMs);
+    });
+
+    document.getElementById("btn-obby-listen").addEventListener("click", () => {
+      const mission = OBBY_MISSIONS[state.obbyIndex % OBBY_MISSIONS.length];
+      speakSpanish(mission.chunks.join(" "));
+    });
+
+    document.getElementById("btn-obby-done").addEventListener("click", () => {
+      const elapsed = obbyStartTime ? ((performance.now() - obbyStartTime) / 1000).toFixed(1) : null;
+      stopObbyPace();
+      playCoinSound();
+      state.coins += 15;
+      state.streak += 1;
+
+      const idx = state.obbyIndex % OBBY_MISSIONS.length;
+      let recordMsg = "";
+      if (elapsed) {
+        const prev = state.bestTimes[idx];
+        if (!prev || Number(elapsed) < Number(prev)) {
+          state.bestTimes[idx] = elapsed;
+          recordMsg = ` 🏆 ¡Nuevo récord: ${elapsed} s!`;
+        } else {
+          recordMsg = ` ⏱️ Tiempo: ${elapsed} s (Récord: ${prev} s)`;
+        }
+      }
+
+      const fb = document.getElementById("obby-feedback");
+      fb.textContent = `¡Genial! +15 🪙 Monedas de Miel.${recordMsg}`;
+      fb.classList.remove("hidden");
+
+      setTimeout(() => {
+        state.obbyIndex = (state.obbyIndex + 1) % OBBY_MISSIONS.length;
+        saveState();
+        renderObby();
+      }, 1500);
+      saveState();
+    });
+
+    // ==================== MODO 2: ELIGE LA PUERTA ====================
+    function renderDoors() {
+      const idx = state.doorIndex % DOOR_CHALLENGES.length;
+      const challenge = DOOR_CHALLENGES[idx];
+      document.getElementById("door-num").textContent = idx + 1;
+      document.getElementById("door-clue").textContent = challenge.clue;
+      document.getElementById("door-feedback").classList.add("hidden");
+
+      const optsEl = document.getElementById("door-options");
+      optsEl.innerHTML = "";
+      challenge.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "blox-btn bg-[var(--secondary)] hover:bg-amber-500/15 border-2 border-[var(--border)] rounded-2xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer";
+        btn.innerHTML = `
+          <span class="text-4xl">${opt.emoji}</span>
+          <span class="text-base sm:text-lg font-extrabold">${opt.label}</span>
+        `;
+        btn.addEventListener("click", () => {
+          const fb = document.getElementById("door-feedback");
+          fb.classList.remove("hidden", "bg-emerald-500/15", "border-emerald-500/40", "bg-rose-500/15", "border-rose-500/40");
+          if (opt.correct) {
+            playSuccessSound();
+            state.coins += 20;
+            state.streak += 1;
+            fb.classList.add("bg-emerald-500/15", "border", "border-emerald-500/40");
+            fb.textContent = "¡Puerta correcta! El Oso avanzó. +20 🪙";
+            saveState();
+            setTimeout(() => {
+              state.doorIndex = (state.doorIndex + 1) % DOOR_CHALLENGES.length;
+              saveState();
+              renderDoors();
+            }, 1300);
+          } else {
+            playErrorSound();
+            state.streak = 0;
+            fb.classList.add("bg-rose-500/15", "border", "border-rose-500/40");
+            fb.textContent = "¡Casi! Lee otra vez la pista con calma 🔍";
+            saveState();
+          }
+        });
+        optsEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById("btn-door-listen").addEventListener("click", () => {
+      const challenge = DOOR_CHALLENGES[state.doorIndex % DOOR_CHALLENGES.length];
+      speakSpanish(challenge.clue);
+    });
+
+    // ==================== MODO 3: PALABRA RELÁMPAGO ====================
+    let flashRound = 1;
+    let flashHits = 0;
+    let flashTargetWord = "";
+
+    function renderFlash() {
+      document.getElementById("flash-round").textContent = flashRound;
+      document.getElementById("flash-score").textContent = `Aciertos: ${flashHits}`;
+      document.getElementById("flash-feedback").classList.add("hidden");
+
+      const shuffled = [...FLASH_WORDS].sort(() => Math.random() - 0.5);
+      flashTargetWord = shuffled[0];
+      const choices = shuffled.slice(0, 4).sort(() => Math.random() - 0.5);
+
+      document.getElementById("flash-target").textContent = flashTargetWord;
+      const optsEl = document.getElementById("flash-options");
+      optsEl.innerHTML = "";
+
+      choices.forEach(word => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "blox-btn bg-[var(--secondary)] hover:bg-amber-500/15 border-2 border-[var(--border)] rounded-2xl py-4 px-3 text-xl font-black tracking-wide cursor-pointer";
+        btn.textContent = word;
+        btn.addEventListener("click", () => {
+          const fb = document.getElementById("flash-feedback");
+          fb.classList.remove("hidden", "bg-emerald-500/15", "border-emerald-500/40", "bg-rose-500/15", "border-rose-500/40");
+          if (word === flashTargetWord) {
+            playCoinSound();
+            flashHits++;
+            state.coins += 5;
+            state.streak += 1;
+            fb.classList.add("bg-emerald-500/15", "border", "border-emerald-500/40");
+            fb.textContent = "⚡ ¡Súper rápido! +5 🪙";
+          } else {
+            playErrorSound();
+            state.streak = 0;
+            fb.classList.add("bg-rose-500/15", "border", "border-rose-500/40");
+            fb.textContent = `Era ${flashTargetWord}. ¡Vamos a la siguiente!`;
+          }
+          saveState();
+          setTimeout(() => {
+            if (flashRound >= 10) {
+              flashRound = 1;
+              flashHits = 0;
+            } else {
+              flashRound++;
+            }
+            renderFlash();
+          }, 700);
+        });
+        optsEl.appendChild(btn);
+      });
+    }
+
+    // ==================== MODO 4: TIENDA DE OSOS ====================
+    function renderShop() {
+      const equipped = SKINS.find(s => s.id === state.equippedSkin) || SKINS[0];
+      document.getElementById("shop-preview-emoji").textContent = equipped.emoji;
+      document.getElementById("shop-preview-name").textContent = equipped.name;
+
+      const grid = document.getElementById("shop-grid");
+      grid.innerHTML = "";
+      SKINS.forEach(skin => {
+        const unlocked = state.unlockedSkins.includes(skin.id);
+        const isEquipped = state.equippedSkin === skin.id;
+        const canBuy = state.coins >= skin.price;
+
+        const card = document.createElement("div");
+        card.className = `rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${
+          isEquipped ? "border-amber-500 bg-amber-500/10" : "border-[var(--border)] bg-[var(--secondary)]"
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">${skin.emoji}</span>
+            <div>
+              <h3 class="font-extrabold text-sm">${skin.name}</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">${skin.desc}</p>
+            </div>
+          </div>
+        `;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        if (isEquipped) {
+          btn.className = "w-full py-2 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-500 border border-emerald-500/40";
+          btn.textContent = "✓ Equipado";
+          btn.disabled = true;
+        } else if (unlocked) {
+          btn.className = "blox-btn w-full py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 cursor-pointer";
+          btn.textContent = "Equipar";
+          btn.addEventListener("click", () => {
+            state.equippedSkin = skin.id;
+            playSuccessSound();
+            saveState();
+            renderShop();
+            renderObby();
+          });
+        } else {
+          btn.className = canBuy
+            ? "blox-btn w-full py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-white cursor-pointer"
+            : "w-full py-2 rounded-xl text-xs font-extrabold bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] opacity-70 cursor-not-allowed";
+          btn.textContent = `Desbloquear · ${skin.price} 🪙`;
+          btn.disabled = !canBuy;
+          btn.addEventListener("click", () => {
+            if (state.coins < skin.price) return;
+            state.coins -= skin.price;
+            state.unlockedSkins.push(skin.id);
+            state.equippedSkin = skin.id;
+            playSuccessSound();
+            saveState();
+            renderShop();
+            renderObby();
+          });
+        }
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("btn-reset-progress").addEventListener("click", () => {
+      if (confirm("¿Seguro que quieres reiniciar las monedas y los trajes?")) {
+        state = { ...DEFAULT_STATE };
+        saveState();
+        renderObby();
+        renderDoors();
+        renderShop();
+      }
+    });
+
+    // ==================== INIT ====================
+    renderHUD();
+    renderObby();
+    renderDoors();
+    renderFlash();
+  </script>
+</body>
+</html>
