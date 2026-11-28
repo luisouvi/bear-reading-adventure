@@ -2,785 +2,1746 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bear Reading Adventure · Edición Blox</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bear Reading Adventure · Aventura Interactiva</title>
   <style>
-    /* Tactile Roblox-inspired 3D blocky buttons */
-    .blox-btn {
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(15, 23, 42, 0.88);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --rose: #f43f5e;
     }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    #game-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top HUD */
+    #hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-btn {
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.08s ease;
+    }
+
+    .hud-btn:active {
+      transform: translateY(3px);
+    }
+
+    .zone-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      border-color: rgba(255,255,255,0.35);
+    }
+
+    /* Canvas */
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #1e293b;
+    }
+
+    /* Controls Hint (Desktop) */
+    #controls-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Touch Controls */
+    #touch-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .touch-pad {
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+
+    .touch-btn:active, .touch-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.4);
+      background: rgba(245, 158, 11, 0.85);
+      color: #0f172a;
+    }
+
+    .touch-jump {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      background: rgba(16, 185, 129, 0.82);
+      color: #052e16;
+      font-size: 26px;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      #touch-controls { display: flex; }
+      #controls-hint { display: none; }
+    }
+
+    /* Interactive Overlays (Reading Challenges, Shop, Victory) */
+    .overlay-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-backdrop.active {
+      display: flex;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #1e293b;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 12px 0 rgba(0, 0, 0, 0.35), 0 24px 48px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .modal-title {
+      margin: 4px 0 0;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .blox-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      padding: 11px 18px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
     .blox-btn:active:not(:disabled) {
       transform: translateY(4px);
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
     }
-    .blox-card {
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+
+    .btn-primary { background: #10b981; color: #052e16; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-sky { background: #38bdf8; color: #082f49; }
+    .btn-ghost { background: #334155; color: #f8fafc; }
+
+    /* Chunked reading inside bridge modal */
+    .chunk-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0;
     }
-    .chunk-active {
-      transform: scale(1.06);
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+
+    .chunk-pill {
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      border: 2px solid rgba(255,255,255,0.18);
+      background: #0f172a;
+      color: #cbd5e1;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
+
+    .chunk-pill.lit {
+      transform: scale(1.08);
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #fde68a;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.55);
     }
-    .bear-float {
-      animation: floatSlow 2.6s ease-in-out infinite;
+
+    .chunk-pill.done {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border-color: #10b981;
     }
-    @keyframes popIn {
-      0% { transform: scale(0.85); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+
+    /* Gate options */
+    .clue-box {
+      background: #0f172a;
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.45;
+      text-align: center;
+      margin: 12px 0 18px;
     }
-    .pop-in {
-      animation: popIn 0.25s ease-out forwards;
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .option-card {
+      background: #0f172a;
+      border: 2px solid rgba(255,255,255,0.18);
+      border-radius: 18px;
+      padding: 16px 12px;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.35);
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    .option-card:hover { border-color: #38bdf8; }
+    .option-card:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+    .option-card.wrong { border-color: #f43f5e; background: rgba(244, 63, 94, 0.18); }
+    .option-card.right { border-color: #10b981; background: rgba(16, 185, 129, 0.22); }
+
+    .feedback-banner {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+    }
+
+    .feedback-banner.show { display: block; }
+    .feedback-banner.ok { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid #10b981; }
+    .feedback-banner.err { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid #f43f5e; }
+
+    /* Flash Chest */
+    .flash-word-box {
+      display: inline-block;
+      margin: 12px auto 18px;
+      padding: 14px 28px;
+      border-radius: 18px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 3px solid #f59e0b;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #fde68a;
+    }
+
+    /* Shop Grid */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .skin-card {
+      background: #0f172a;
+      border: 2px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .skin-card.equipped {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5">
-  <div class="max-w-4xl mx-auto space-y-4">
-
-    <!-- Top HUD (Roblox / Bear Adventure style) -->
-    <header class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 blox-card">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="hud-bear-avatar" class="w-12 h-12 rounded-xl bg-amber-500/20 border-2 border-amber-500 flex items-center justify-center text-2xl shrink-0 bear-float" aria-hidden="true">
-            🐻
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate">Bear Reading Adventure</h1>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] truncate">Entrena tu velocidad de lectura · Nivel <span id="hud-level" class="font-bold text-[var(--foreground)]">1</span></p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 sm:gap-3">
-          <div class="flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 rounded-xl">
-            <span class="text-base">🪙</span>
-            <span id="hud-coins" class="font-extrabold text-sm sm:text-base tabular-nums">0</span>
-          </div>
-          <div class="flex items-center gap-1.5 bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-xl" title="Racha de aciertos">
-            <span class="text-base">🔥</span>
-            <span id="hud-streak" class="font-extrabold text-sm sm:text-base tabular-nums">0</span>
-          </div>
-          <button id="btn-sound-toggle" type="button" class="blox-btn bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer" title="Activar o silenciar sonidos">
-            🔊
-          </button>
-        </div>
+<body>
+  <div id="game-shell">
+    <!-- Top HUD -->
+    <div id="hud">
+      <div class="hud-group">
+        <div class="hud-pill zone-badge" id="hud-zone">🌲 Zona 1: Puente de Miel</div>
+        <div class="hud-pill" title="Monedas">🪙 <span id="hud-coins">0</span></div>
+        <div class="hud-pill" title="Racha de lectura">🔥 <span id="hud-streak">0</span></div>
       </div>
+      <div class="hud-group">
+        <button class="hud-pill hud-btn" id="btn-zones" title="Cambiar de zona">🗺️ Zonas</button>
+        <button class="hud-pill hud-btn" id="btn-shop" title="Tienda de trajes del Oso">🐻 Trajes</button>
+        <button class="hud-pill hud-btn" id="btn-sound" title="Sonido">🔊</button>
+      </div>
+    </div>
 
-      <!-- Mode Navigation Tabs -->
-      <nav class="flex gap-2 mt-3 pt-3 border-t border-[var(--border)] overflow-x-auto pb-1" aria-label="Modos de juego">
-        <button data-tab="obby" class="tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-amber-500 text-slate-950">
-          🏃‍♂️ Obby de Frases
-        </button>
-        <button data-tab="doors" class="tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
-          🚪 Elige la Puerta
-        </button>
-        <button data-tab="flash" class="tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
-          ⚡ Palabra Relámpago
-        </button>
-        <button data-tab="shop" class="tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
-          🐻 Mi Oso y Tienda
-        </button>
-      </nav>
-    </header>
+    <!-- 2D Game World Canvas -->
+    <canvas id="game-canvas"></canvas>
 
-    <!-- MAIN CONTENT -->
-    <main>
+    <!-- Desktop Controls Hint -->
+    <div id="controls-hint">
+      ⬅️ ➡️ / A D: Moverse &nbsp;·&nbsp; ⬆️ / Espacio: Saltar &nbsp;·&nbsp; Toca carteles, cofres y puertas para leer y avanzar
+    </div>
 
-      <!-- ================= MODO 1: OBBY DE FRASES (FLUIDEZ POR BLOQUES) ================= -->
-      <section id="panel-obby" class="space-y-4">
-        <!-- Obby Progress Track -->
-        <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 blox-card">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-500">Misión <span id="obby-mission-num">1</span> de <span id="obby-mission-total">8</span></span>
-              <h2 id="obby-title" class="text-base sm:text-lg font-extrabold">El Puente de Miel</h2>
-            </div>
-            <div class="flex items-center gap-2 text-xs font-bold">
-              <span class="text-[var(--muted-foreground)]">Velocidad guía:</span>
-              <button data-speed="1700" class="speed-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] cursor-pointer">🐢 Lento</button>
-              <button data-speed="1150" class="speed-btn px-2.5 py-1 rounded-lg border border-amber-500 bg-amber-500/20 cursor-pointer">🐻 Normal</button>
-              <button data-speed="750" class="speed-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] cursor-pointer">🚀 Turbo</button>
-            </div>
-          </div>
+    <!-- Mobile / Tablet Touch Controls -->
+    <div id="touch-controls">
+      <div class="touch-pad">
+        <button class="touch-btn" id="touch-left" aria-label="Izquierda">◀</button>
+        <button class="touch-btn" id="touch-right" aria-label="Derecha">▶</button>
+      </div>
+      <div class="touch-pad">
+        <button class="touch-btn touch-jump" id="touch-jump" aria-label="Saltar">⬆</button>
+      </div>
+    </div>
 
-          <!-- Visual Obby Stepping Stones -->
-          <div id="obby-track" class="grid grid-cols-8 gap-1.5 sm:gap-2 my-2" aria-label="Progreso en el Obby"></div>
-        </div>
-
-        <!-- Reading Stage -->
-        <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-5 sm:p-7 blox-card space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[var(--muted-foreground)]">
-            <span>💡 Lee cada bloque de color de un solo vistazo (sin parar en cada palabra).</span>
-            <span id="obby-timer" class="font-mono font-bold text-[var(--foreground)] bg-[var(--secondary)] px-2.5 py-1 rounded-lg">⏱️ 0.0 s</span>
-          </div>
-
-          <!-- Chunked Phrase Display -->
-          <div id="obby-chunks" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 py-4 min-h-[110px]">
-            <!-- Filled by JS -->
-          </div>
-
-          <!-- Best Time & Feedback -->
-          <div id="obby-feedback" class="hidden text-center p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-sm font-bold pop-in"></div>
-
-          <!-- Controls -->
-          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button id="btn-obby-pace" type="button" class="blox-btn bg-sky-500 text-white px-5 py-3 rounded-xl font-extrabold text-sm sm:text-base cursor-pointer">
-              ▶ Iniciar Guía
-            </button>
-            <button id="btn-obby-listen" type="button" class="blox-btn bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] px-5 py-3 rounded-xl font-extrabold text-sm sm:text-base cursor-pointer">
-              🔊 Escuchar al Oso
-            </button>
-            <button id="btn-obby-done" type="button" class="blox-btn bg-emerald-500 text-slate-950 px-6 py-3 rounded-xl font-extrabold text-sm sm:text-base cursor-pointer">
-              ✅ ¡Lo leí! (+15 🪙)
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= MODO 2: ELIGE LA PUERTA (COMPRENSIÓN RÁPIDA) ================= -->
-      <section id="panel-doors" class="hidden space-y-4">
-        <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-5 sm:p-7 blox-card space-y-5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-sky-500">Reto <span id="door-num">1</span> · Comprensión rápida</span>
-            <button id="btn-door-listen" type="button" class="blox-btn bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
-              🔊 Escuchar pista
-            </button>
-          </div>
-
-          <div class="bg-[var(--secondary)] border border-[var(--border)] rounded-2xl p-5 text-center">
-            <p id="door-clue" class="text-xl sm:text-2xl font-extrabold leading-relaxed tracking-wide">
-              <!-- Clue -->
-            </p>
-          </div>
-
-          <p class="text-center text-sm text-[var(--muted-foreground)] font-semibold">
-            ¿Qué puerta debe abrir el Oso? Toca la respuesta correcta:
-          </p>
-
-          <div id="door-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <!-- 3 blocky door buttons -->
-          </div>
-
-          <div id="door-feedback" class="hidden text-center p-3 rounded-xl text-sm font-bold pop-in"></div>
-        </div>
-      </section>
-
-      <!-- ================= MODO 3: PALABRA RELÁMPAGO (VELOCIDAD VISUAL) ================= -->
-      <section id="panel-flash" class="hidden space-y-4">
-        <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-5 sm:p-7 blox-card space-y-5 text-center">
-          <div class="flex items-center justify-between text-xs sm:text-sm">
-            <span class="font-bold text-amber-500 uppercase tracking-wider">Ronda <span id="flash-round">1</span> / 10</span>
-            <span id="flash-score" class="font-bold text-[var(--muted-foreground)]">Aciertos: 0</span>
-          </div>
-
-          <p class="text-sm text-[var(--muted-foreground)] font-semibold">
-            Mira la palabra gigante y toca rápido el bloque igual:
-          </p>
-
-          <div class="py-4">
-            <div id="flash-target" class="inline-block px-8 py-4 rounded-2xl bg-amber-500/20 border-2 border-amber-500 text-3xl sm:text-4xl font-black tracking-wider">
-              SALTA
-            </div>
-          </div>
-
-          <div id="flash-options" class="grid grid-cols-2 gap-3 sm:gap-4 max-w-lg mx-auto">
-            <!-- 4 options -->
-          </div>
-
-          <div id="flash-feedback" class="hidden p-3 rounded-xl text-sm font-bold pop-in"></div>
-        </div>
-      </section>
-
-      <!-- ================= MODO 4: MI OSO Y TIENDA ================= -->
-      <section id="panel-shop" class="hidden space-y-4">
-        <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-5 blox-card">
-          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
-            <div class="flex items-center gap-4">
-              <div id="shop-preview-emoji" class="w-16 h-16 rounded-2xl bg-amber-500/20 border-2 border-amber-500 flex items-center justify-center text-4xl bear-float">
-                🐻
-              </div>
-              <div>
-                <h2 class="text-lg font-extrabold" id="shop-preview-name">Oso Clásico</h2>
-                <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Gana 🪙 leyendo misiones para desbloquear trajes de Roblox & Bear.</p>
-              </div>
-            </div>
-            <button id="btn-reset-progress" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">
-              Reiniciar progreso
-            </button>
-          </div>
-
-          <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-4">
-            <!-- Skins -->
-          </div>
-        </div>
-      </section>
-
-    </main>
+    <!-- INTEGRATED READING OVERLAY -->
+    <div class="overlay-backdrop" id="modal-overlay">
+      <div class="modal-card" id="modal-content"></div>
+    </div>
   </div>
 
   <script>
-    // ==================== DATA ====================
-    const OBBY_MISSIONS = [
-      {
-        title: "El Puente de Miel",
-        chunks: ["El oso rojo", "salta muy alto", "por el puente", "de color azul."]
-      },
-      {
-        title: "La Llave Secreta",
-        chunks: ["Detrás del árbol", "hay una llave", "que abre", "el cofre dorado."]
-      },
-      {
-        title: "Carrera en el Obby",
-        chunks: ["Corre rápido", "sin tocar", "la lava caliente", "del suelo."]
-      },
-      {
-        title: "El Portal Mágico",
-        chunks: ["Al cruzar", "el portal verde,", "el oso llega", "a la ciudad."]
-      },
-      {
-        title: "Amigos del Bosque",
-        chunks: ["Dos osos amigos", "buscan monedas", "escondidas", "en la cueva."]
-      },
-      {
-        title: "Salto Espacial",
-        chunks: ["Con su cohete,", "el oso vuela", "hasta la luna", "de queso."]
-      },
-      {
-        title: "La Abeja Guardiana",
-        chunks: ["La abeja gigante", "cuida el tarro", "de miel dulce", "en la torre."]
-      },
-      {
-        title: "Victoria Final",
-        chunks: ["¡El oso campeón", "ganó la copa", "y celebró", "con un baile!"]
-      }
-    ];
-
-    const DOOR_CHALLENGES = [
-      {
-        clue: "El oso tiene mucha sed después de correr en el Obby. Necesita algo frío para beber.",
-        options: [
-          { label: "Botella de agua", emoji: "💧", correct: true },
-          { label: "Espada de fuego", emoji: "🗡️", correct: false },
-          { label: "Casco de hierro", emoji: "⛑️", correct: false }
-        ]
-      },
-      {
-        clue: "La cueva está muy oscura y el oso no ve el camino. ¿Qué objeto le da luz?",
-        options: [
-          { label: "Manzana roja", emoji: "🍎", correct: false },
-          { label: "Linterna brillante", emoji: "🔦", correct: true },
-          { label: "Moneda de oro", emoji: "🪙", correct: false }
-        ]
-      },
-      {
-        clue: "Hay un río muy ancho sin puente. El oso quiere cruzar por el agua sin mojarse.",
-        options: [
-          { label: "Barco pequeño", emoji: "⛵", correct: true },
-          { label: "Reloj de pared", emoji: "⏰", correct: false },
-          { label: "Libro grande", emoji: "📖", correct: false }
-        ]
-      },
-      {
-        clue: "Para abrir la puerta del castillo, el oso debe usar la llave que brilla como el sol.",
-        options: [
-          { label: "Llave negra", emoji: "🗝️", correct: false },
-          { label: "Llave dorada", emoji: "🔑", correct: true },
-          { label: "Llave de hielo", emoji: "❄️", correct: false }
-        ]
-      },
-      {
-        clue: "El oso quiere llegar a la nube más alta del mapa. ¿Qué necesita para volar?",
-        options: [
-          { label: "Mochila cohete", emoji: "🚀", correct: true },
-          { label: "Silla de madera", emoji: "🪑", correct: false },
-          { label: "Zapato viejo", emoji: "👞", correct: false }
-        ]
-      },
-      {
-        clue: "Un amigo oso está atrapado en una jaula. Hay que cortar la cuerda que cierra la puerta.",
-        options: [
-          { label: "Almohada suave", emoji: "🛏️", correct: false },
-          { label: "Tijeras afiladas", emoji: "✂️", correct: true },
-          { label: "Pelota de fútbol", emoji: "⚽", correct: false }
-        ]
-      }
-    ];
-
-    const FLASH_WORDS = [
-      "SALTA", "CORRE", "PUENTE", "MONEDA", "TESORO", "CUEVA",
-      "RÁPIDO", "AMIGO", "PORTAL", "LLAVE", "MIEL", "COHETE",
-      "ESCUDO", "BOSQUE", "SECRETO", "CAMPEÓN", "TORRE", "ESTRELLA"
-    ];
-
+    // ==================== DATA & CONTENT ====================
     const SKINS = [
-      { id: "classic", name: "Oso Clásico", emoji: "🐻", price: 0, desc: "El héroe original de Bear Adventure." },
-      { id: "ninja", name: "Oso Ninja", emoji: "🥷", price: 30, desc: "Lee en silencio y salta como un rayo." },
-      { id: "astro", name: "Oso Astronauta", emoji: "🧑‍🚀", price: 60, desc: "Explora planetas y mapas espaciales." },
-      { id: "pirate", name: "Oso Pirata", emoji: "🏴‍☠️", price: 90, desc: "Busca cofres de palabras escondidas." },
-      { id: "robot", name: "Oso Bloxbot", emoji: "🤖", price: 120, desc: "Construido con bloques de máxima velocidad." },
-      { id: "king", name: "Oso Rey Dorado", emoji: "👑", price: 180, desc: "El maestro supremo de la lectura veloz." }
+      { id: "classic", name: "Oso Clásico", emoji: "🐻", price: 0, hat: null, color: "#92400e", belly: "#fde68a", desc: "El explorador original del bosque." },
+      { id: "ninja", name: "Oso Ninja", emoji: "🥷", price: 25, hat: "ninja", color: "#1e293b", belly: "#94a3b8", desc: "Cinta roja y salto sigiloso." },
+      { id: "astro", name: "Oso Astronauta", emoji: "🧑‍🚀", price: 50, hat: "astro", color: "#e2e8f0", belly: "#38bdf8", desc: "Casco espacial para las nubes." },
+      { id: "pirate", name: "Oso Pirata", emoji: "🏴‍☠️", price: 75, hat: "pirate", color: "#78350f", belly: "#fef3c7", desc: "Sombrero pirata busca-tesoros." },
+      { id: "robot", name: "Oso Bloxbot", emoji: "🤖", price: 100, hat: "robot", color: "#475569", belly: "#22d3ee", desc: "Visor láser de alta velocidad." },
+      { id: "king", name: "Oso Rey Dorado", emoji: "👑", price: 140, hat: "king", color: "#b45309", belly: "#fef08a", desc: "Corona real del campeón lector." }
     ];
 
-    // ==================== STATE ====================
+    const ZONES = [
+      {
+        id: 0,
+        name: "Zona 1: El Puente de Miel",
+        badge: "🌲 Zona 1: Puente de Miel",
+        skyTop: "#0ea5e9",
+        skyBottom: "#bae6fd",
+        hillColor: "#15803d",
+        groundColor: "#166534",
+        topGrass: "#4ade80",
+        hazardType: "water",
+        hazardColor: "#0284c7",
+        worldWidth: 2950,
+        spawn: { x: 80, y: 360 },
+        platforms: [
+          { x: 0, y: 440, w: 520, h: 160, type: "ground" },
+          { x: 240, y: 350, w: 120, h: 22, type: "wood" },
+          { x: 400, y: 290, w: 110, h: 22, type: "bounce" },
+          // Chasm 1 (x: 520 -> 1080) bridged by Reading Bridge #1!
+          { x: 1080, y: 440, w: 620, h: 160, type: "ground" },
+          { x: 1220, y: 340, w: 130, h: 22, type: "wood" },
+          // Moving platform over small gap (x: 1700 -> 1960)
+          { x: 1730, y: 400, w: 110, h: 22, type: "moving", vx: 1.6, minX: 1710, maxX: 1850 },
+          { x: 1960, y: 440, w: 990, h: 160, type: "ground" },
+          { x: 2150, y: 340, w: 130, h: 22, type: "wood" },
+          { x: 2340, y: 270, w: 130, h: 22, type: "wood" }
+        ],
+        coins: [
+          { x: 270, y: 310 }, { x: 315, y: 310 },
+          { x: 455, y: 210 }, { x: 455, y: 170 },
+          { x: 1265, y: 300 }, { x: 1305, y: 300 },
+          { x: 1785, y: 350 },
+          { x: 2195, y: 300 }, { x: 2385, y: 230 }, { x: 2425, y: 230 }
+        ],
+        checkpoints: [
+          { x: 1130, y: 440 },
+          { x: 2010, y: 440 }
+        ],
+        bridges: [
+          {
+            id: "z1-b1",
+            signX: 470,
+            signY: 440,
+            title: "El Puente de Miel",
+            chunks: ["El oso rojo", "salta muy alto", "por el puente", "de color azul."],
+            platforms: [
+              { x: 560, y: 410, w: 115, h: 24, label: "El oso rojo" },
+              { x: 695, y: 380, w: 115, h: 24, label: "salta muy alto" },
+              { x: 830, y: 380, w: 115, h: 24, label: "por el puente" },
+              { x: 965, y: 410, w: 105, h: 24, label: "de color azul." }
+            ]
+          }
+        ],
+        gates: [
+          {
+            id: "z1-g1",
+            x: 1500,
+            y: 440,
+            guardian: "🐝 Abeja Guardiana",
+            clue: "El oso tiene mucha sed después de correr en el bosque. Necesita algo frío para beber.",
+            options: [
+              { label: "Botella de agua", emoji: "💧", correct: true },
+              { label: "Espada de fuego", emoji: "🗡️", correct: false },
+              { label: "Casco de hierro", emoji: "⛑️", correct: false }
+            ]
+          },
+          {
+            id: "z1-g2",
+            x: 2560,
+            y: 440,
+            guardian: "🦉 Búho Sabio",
+            clue: "Para abrir el portal hacia la cueva, el oso debe usar la llave que brilla como el sol.",
+            options: [
+              { label: "Llave negra", emoji: "🗝️", correct: false },
+              { label: "Llave dorada", emoji: "🔑", correct: true },
+              { label: "Llave de hielo", emoji: "❄️", correct: false }
+            ]
+          }
+        ],
+        chests: [
+          {
+            id: "z1-c1",
+            x: 2405,
+            y: 270,
+            word: "PUENTE",
+            options: ["PUENTE", "FUENTE", "PUERTA", "DIENTE"]
+          }
+        ],
+        goal: { x: 2820, y: 440, label: "Portal a la Cueva" }
+      },
+      {
+        id: 1,
+        name: "Zona 2: La Cueva de Lava",
+        badge: "🌋 Zona 2: Cueva de Lava",
+        skyTop: "#1e1b4b",
+        skyBottom: "#4c1d95",
+        hillColor: "#312e81",
+        groundColor: "#334155",
+        topGrass: "#a855f7",
+        hazardType: "lava",
+        hazardColor: "#ea580c",
+        worldWidth: 3150,
+        spawn: { x: 80, y: 360 },
+        platforms: [
+          { x: 0, y: 440, w: 460, h: 160, type: "ground" },
+          { x: 240, y: 340, w: 120, h: 22, type: "wood" },
+          // Lava gap 1: moving platform
+          { x: 490, y: 410, w: 115, h: 22, type: "moving", vx: 1.9, minX: 475, maxX: 650 },
+          { x: 780, y: 440, w: 500, h: 160, type: "ground" },
+          { x: 960, y: 345, w: 100, h: 22, type: "bounce" },
+          // Chasm 2 (x: 1280 -> 1860) bridged by Reading Bridge #2!
+          { x: 1860, y: 440, w: 560, h: 160, type: "ground" },
+          { x: 2040, y: 340, w: 130, h: 22, type: "wood" },
+          // Lava gap 2
+          { x: 2450, y: 390, w: 110, h: 22, type: "moving", vx: 2.1, minX: 2430, maxX: 2590 },
+          { x: 2710, y: 440, w: 440, h: 160, type: "ground" }
+        ],
+        coins: [
+          { x: 280, y: 300 }, { x: 320, y: 300 },
+          { x: 580, y: 350 }, { x: 1010, y: 240 }, { x: 1010, y: 195 },
+          { x: 2085, y: 300 }, { x: 2125, y: 300 },
+          { x: 2530, y: 335 }, { x: 2850, y: 395 }
+        ],
+        checkpoints: [
+          { x: 830, y: 440 },
+          { x: 1910, y: 440 }
+        ],
+        bridges: [
+          {
+            id: "z2-b1",
+            signX: 1220,
+            signY: 440,
+            title: "La Llave Secreta",
+            chunks: ["Detrás del árbol", "hay una llave", "que abre", "el cofre dorado."],
+            platforms: [
+              { x: 1315, y: 410, w: 120, h: 24, label: "Detrás del árbol" },
+              { x: 1455, y: 375, w: 115, h: 24, label: "hay una llave" },
+              { x: 1590, y: 375, w: 110, h: 24, label: "que abre" },
+              { x: 1720, y: 410, w: 125, h: 24, label: "el cofre dorado." }
+            ]
+          }
+        ],
+        gates: [
+          {
+            id: "z2-g1",
+            x: 1120,
+            y: 440,
+            guardian: "🦇 Guardián de la Cueva",
+            clue: "La cueva está muy oscura y el oso no ve el camino. ¿Qué objeto le da luz?",
+            options: [
+              { label: "Manzana roja", emoji: "🍎", correct: false },
+              { label: "Linterna brillante", emoji: "🔦", correct: true },
+              { label: "Moneda de oro", emoji: "🪙", correct: false }
+            ]
+          },
+          {
+            id: "z2-g2",
+            x: 2260,
+            y: 440,
+            guardian: "🤖 Gólem de Roca",
+            clue: "Un amigo oso está atrapado en una jaula. Hay que cortar la cuerda que cierra la puerta.",
+            options: [
+              { label: "Almohada suave", emoji: "🛏️", correct: false },
+              { label: "Tijeras afiladas", emoji: "✂️", correct: true },
+              { label: "Pelota de fútbol", emoji: "⚽", correct: false }
+            ]
+          }
+        ],
+        chests: [
+          {
+            id: "z2-c1",
+            x: 2105,
+            y: 340,
+            word: "TESORO",
+            options: ["TESORO", "TORERO", "TEATRO", "TERRENO"]
+          }
+        ],
+        goal: { x: 3000, y: 440, label: "Portal a las Nubes" }
+      },
+      {
+        id: 2,
+        name: "Zona 3: Torre de las Nubes",
+        badge: "☁️ Zona 3: Torre de Nubes",
+        skyTop: "#0284c7",
+        skyBottom: "#e0f2fe",
+        hillColor: "#60a5fa",
+        groundColor: "#cbd5e1",
+        topGrass: "#f8fafc",
+        hazardType: "clouds",
+        hazardColor: "#e2e8f0",
+        worldWidth: 3100,
+        spawn: { x: 80, y: 360 },
+        platforms: [
+          { x: 0, y: 440, w: 460, h: 160, type: "ground" },
+          { x: 250, y: 350, w: 100, h: 22, type: "bounce" },
+          { x: 430, y: 260, w: 140, h: 22, type: "wood" },
+          { x: 630, y: 350, w: 115, h: 22, type: "moving", vx: 2.0, minX: 600, maxX: 770 },
+          { x: 910, y: 440, w: 460, h: 160, type: "ground" },
+          // Chasm 3 (x: 1370 -> 1960) bridged by Reading Bridge #3!
+          { x: 1960, y: 440, w: 500, h: 160, type: "ground" },
+          { x: 2140, y: 335, w: 100, h: 22, type: "bounce" },
+          { x: 2320, y: 240, w: 150, h: 22, type: "wood" },
+          { x: 2560, y: 440, w: 540, h: 160, type: "ground" }
+        ],
+        coins: [
+          { x: 300, y: 240 }, { x: 480, y: 220 }, { x: 520, y: 220 },
+          { x: 700, y: 300 },
+          { x: 2190, y: 220 }, { x: 2375, y: 195 }, { x: 2415, y: 195 },
+          { x: 2700, y: 395 }, { x: 2750, y: 395 }
+        ],
+        checkpoints: [
+          { x: 960, y: 440 },
+          { x: 2010, y: 440 }
+        ],
+        bridges: [
+          {
+            id: "z3-b1",
+            signX: 1310,
+            signY: 440,
+            title: "Salto Espacial",
+            chunks: ["Con su cohete,", "el oso vuela", "hasta la luna", "de queso."],
+            platforms: [
+              { x: 1405, y: 410, w: 120, h: 24, label: "Con su cohete," },
+              { x: 1545, y: 370, w: 115, h: 24, label: "el oso vuela" },
+              { x: 1680, y: 370, w: 115, h: 24, label: "hasta la luna" },
+              { x: 1815, y: 410, w: 120, h: 24, label: "de queso." }
+            ]
+          }
+        ],
+        gates: [
+          {
+            id: "z3-g1",
+            x: 1150,
+            y: 440,
+            guardian: "🚀 Capitán Nube",
+            clue: "El oso quiere llegar a la nube más alta del mapa. ¿Qué necesita para volar?",
+            options: [
+              { label: "Mochila cohete", emoji: "🚀", correct: true },
+              { label: "Silla de madera", emoji: "🪑", correct: false },
+              { label: "Zapato viejo", emoji: "👞", correct: false }
+            ]
+          },
+          {
+            id: "z3-g2",
+            x: 2660,
+            y: 440,
+            guardian: "🏆 Guardián Real",
+            clue: "Hay un río muy ancho sin puente. El oso quiere cruzar por el agua sin mojarse.",
+            options: [
+              { label: "Barco pequeño", emoji: "⛵", correct: true },
+              { label: "Reloj de pared", emoji: "⏰", correct: false },
+              { label: "Libro grande", emoji: "📖", correct: false }
+            ]
+          }
+        ],
+        chests: [
+          {
+            id: "z3-c1",
+            x: 2395,
+            y: 240,
+            word: "CAMPEÓN",
+            options: ["CAMPEÓN", "CAMIÓN", "CANCIÓN", "CORAZÓN"]
+          }
+        ],
+        goal: { x: 2940, y: 440, label: "¡Copa del Campeón!" }
+      }
+    ];
+
+    // ==================== PERSISTENT STATE ====================
     const DEFAULT_STATE = {
       coins: 0,
       streak: 0,
-      obbyIndex: 0,
-      doorIndex: 0,
-      paceMs: 1150,
       soundOn: true,
       unlockedSkins: ["classic"],
       equippedSkin: "classic",
-      bestTimes: {}
+      unlockedZones: [0]
     };
 
-    let state = loadState();
-    function loadState() {
+    let state = (() => {
       try {
-        const raw = localStorage.getItem("bear_reading_v1");
+        const raw = localStorage.getItem("bear_adventure_v2");
         return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : { ...DEFAULT_STATE };
       } catch {
         return { ...DEFAULT_STATE };
       }
-    }
+    })();
+
     function saveState() {
       try {
-        localStorage.setItem("bear_reading_v1", JSON.stringify(state));
+        localStorage.setItem("bear_adventure_v2", JSON.stringify(state));
       } catch {}
-      renderHUD();
+      updateHUD();
     }
 
-    // ==================== AUDIO (Web Audio API + SpeechSynthesis) ====================
+    // ==================== AUDIO ====================
     let audioCtx = null;
-    function playTone(freq, duration = 0.12, type = "sine", delay = 0) {
+    function playTone(freq, dur = 0.1, type = "triangle", delay = 0, vol = 0.14) {
       if (!state.soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.value = freq;
         const start = audioCtx.currentTime + delay;
-        gain.gain.setValueAtTime(0.14, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        gain.gain.setValueAtTime(vol, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(start);
-        osc.stop(start + duration);
+        osc.stop(start + dur);
       } catch {}
     }
 
-    function playCoinSound() {
-      playTone(880, 0.09, "triangle", 0);
-      playTone(1318, 0.18, "triangle", 0.08);
-    }
-
-    function playSuccessSound() {
-      playTone(523, 0.1, "triangle", 0);
-      playTone(659, 0.1, "triangle", 0.09);
-      playTone(784, 0.2, "triangle", 0.18);
-    }
-
-    function playErrorSound() {
-      playTone(260, 0.15, "sawtooth", 0);
-    }
+    const sfx = {
+      jump: () => { playTone(320, 0.08, "sine", 0, 0.12); playTone(520, 0.1, "sine", 0.05, 0.1); },
+      bounce: () => { playTone(440, 0.08, "triangle", 0); playTone(880, 0.16, "triangle", 0.06); },
+      coin: () => { playTone(987, 0.07, "triangle", 0); playTone(1318, 0.15, "triangle", 0.06); },
+      unlock: () => { playTone(523, 0.09); playTone(659, 0.09, "triangle", 0.08); playTone(784, 0.18, "triangle", 0.16); },
+      err: () => { playTone(220, 0.16, "sawtooth", 0, 0.1); },
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.16, "triangle", i * 0.1)); }
+    };
 
     function speakSpanish(text) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "es-ES";
-      utter.rate = state.paceMs > 1400 ? 0.8 : state.paceMs < 900 ? 1.05 : 0.92;
-      window.speechSynthesis.speak(utter);
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "es-ES";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
     }
 
-    // ==================== HUD & TABS ====================
-    function renderHUD() {
-      const skin = SKINS.find(s => s.id === state.equippedSkin) || SKINS[0];
-      document.getElementById("hud-bear-avatar").textContent = skin.emoji;
-      document.getElementById("hud-coins").textContent = state.coins;
-      document.getElementById("hud-streak").textContent = state.streak;
-      const level = Math.floor(state.coins / 45) + 1;
-      document.getElementById("hud-level").textContent = level;
-      document.getElementById("btn-sound-toggle").textContent = state.soundOn ? "🔊" : "🔇";
-    }
+    // ==================== GAME ENGINE ====================
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
 
-    document.getElementById("btn-sound-toggle").addEventListener("click", () => {
-      state.soundOn = !state.soundOn;
-      saveState();
+    let viewW = 960;
+    let viewH = 540;
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // Input
+    const keys = { left: false, right: false, jump: false };
+    let jumpBuffered = 0;
+
+    window.addEventListener("keydown", (e) => {
+      if (modalOpen) return;
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+      if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
+        if (!keys.jump) jumpBuffered = 8;
+        keys.jump = true;
+        e.preventDefault();
+      }
     });
 
-    const tabBtns = document.querySelectorAll(".tab-btn");
-    const panels = {
-      obby: document.getElementById("panel-obby"),
-      doors: document.getElementById("panel-doors"),
-      flash: document.getElementById("panel-flash"),
-      shop: document.getElementById("panel-shop")
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+      if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") keys.jump = false;
+    });
+
+    // Touch bindings
+    function bindTouch(id, keyName, isJump = false) {
+      const el = document.getElementById(id);
+      const start = (e) => {
+        e.preventDefault();
+        el.classList.add("pressed");
+        keys[keyName] = true;
+        if (isJump) jumpBuffered = 8;
+      };
+      const end = (e) => {
+        e.preventDefault();
+        el.classList.remove("pressed");
+        keys[keyName] = false;
+      };
+      el.addEventListener("touchstart", start, { passive: false });
+      el.addEventListener("touchend", end, { passive: false });
+      el.addEventListener("touchcancel", end, { passive: false });
+      el.addEventListener("mousedown", start);
+      el.addEventListener("mouseup", end);
+      el.addEventListener("mouseleave", end);
+    }
+    bindTouch("touch-left", "left");
+    bindTouch("touch-right", "right");
+    bindTouch("touch-jump", "jump", true);
+
+    // Zone runtime state
+    let currentZoneIdx = 0;
+    let zoneRuntime = null;
+    let modalOpen = false;
+    let particles = [];
+    let floatingTexts = [];
+    let cameraX = 0;
+    let tick = 0;
+
+    const player = {
+      x: 80,
+      y: 360,
+      w: 38,
+      h: 44,
+      vx: 0,
+      vy: 0,
+      onGround: false,
+      coyote: 0,
+      facing: 1,
+      respawnX: 80,
+      respawnY: 360,
+      boostTimer: 0,
+      walkAnim: 0
     };
 
-    function switchTab(tabName) {
-      stopObbyPace();
-      Object.entries(panels).forEach(([k, el]) => {
-        el.classList.toggle("hidden", k !== tabName);
-      });
-      tabBtns.forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = active
-          ? "tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-amber-500 text-slate-950"
-          : "tab-btn blox-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]";
-      });
-      if (tabName === "shop") renderShop();
+    function loadZone(idx) {
+      currentZoneIdx = idx;
+      if (!state.unlockedZones.includes(idx)) {
+        state.unlockedZones.push(idx);
+        saveState();
+      }
+      const z = ZONES[idx];
+      zoneRuntime = {
+        platforms: z.platforms.map(p => ({ ...p })),
+        coins: z.coins.map(c => ({ ...c, collected: false })),
+        checkpoints: z.checkpoints.map(cp => ({ ...cp, active: false })),
+        bridges: z.bridges.map(b => ({ ...b, unlocked: false })),
+        gates: z.gates.map(g => ({ ...g, unlocked: false })),
+        chests: z.chests.map(ch => ({ ...ch, opened: false })),
+        goal: { ...z.goal }
+      };
+      player.x = z.spawn.x;
+      player.y = z.spawn.y;
+      player.vx = 0;
+      player.vy = 0;
+      player.respawnX = z.spawn.x;
+      player.respawnY = z.spawn.y;
+      player.boostTimer = 0;
+      particles = [];
+      floatingTexts = [];
+      updateHUD();
     }
 
-    tabBtns.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    function updateHUD() {
+      const z = ZONES[currentZoneIdx];
+      document.getElementById("hud-zone").textContent = z.badge;
+      document.getElementById("hud-coins").textContent = state.coins;
+      document.getElementById("hud-streak").textContent = state.streak;
+      document.getElementById("btn-sound").textContent = state.soundOn ? "🔊" : "🔇";
+    }
 
-    // ==================== MODO 1: OBBY DE FRASES ====================
-    let paceInterval = null;
-    let timerInterval = null;
-    let obbyStartTime = null;
-    let activeChunkIdx = -1;
-
-    function renderObby() {
-      stopObbyPace();
-      const mission = OBBY_MISSIONS[state.obbyIndex % OBBY_MISSIONS.length];
-      document.getElementById("obby-mission-num").textContent = (state.obbyIndex % OBBY_MISSIONS.length) + 1;
-      document.getElementById("obby-mission-total").textContent = OBBY_MISSIONS.length;
-      document.getElementById("obby-title").textContent = mission.title;
-      document.getElementById("obby-feedback").classList.add("hidden");
-      document.getElementById("obby-timer").textContent = "⏱️ 0.0 s";
-
-      // Track
-      const track = document.getElementById("obby-track");
-      track.innerHTML = "";
-      const skin = SKINS.find(s => s.id === state.equippedSkin) || SKINS[0];
-      OBBY_MISSIONS.forEach((_, idx) => {
-        const step = document.createElement("button");
-        step.type = "button";
-        const isCurrent = idx === (state.obbyIndex % OBBY_MISSIONS.length);
-        const isDone = idx < (state.obbyIndex % OBBY_MISSIONS.length);
-        step.className = `h-9 rounded-xl font-bold text-xs flex items-center justify-center border cursor-pointer transition ${
-          isCurrent
-            ? "bg-amber-500 text-slate-950 border-amber-600 scale-105"
-            : isDone
-            ? "bg-emerald-500/25 border-emerald-500 text-emerald-500"
-            : "bg-[var(--secondary)] border-[var(--border)] text-[var(--muted-foreground)]"
-        }`;
-        step.textContent = isCurrent ? skin.emoji : isDone ? "✓" : idx + 1;
-        step.addEventListener("click", () => {
-          state.obbyIndex = idx;
-          saveState();
-          renderObby();
+    function spawnParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 1.5 + Math.random() * 4;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          life: 28 + Math.random() * 18,
+          maxLife: 46,
+          size: 4 + Math.random() * 4,
+          color
         });
-        track.appendChild(step);
-      });
-
-      // Chunks
-      const chunksEl = document.getElementById("obby-chunks");
-      chunksEl.innerHTML = "";
-      mission.chunks.forEach((chunk, i) => {
-        const span = document.createElement("span");
-        span.dataset.chunkIdx = i;
-        span.className = "chunk-box px-4 py-2.5 rounded-2xl border-2 border-[var(--border)] bg-[var(--secondary)] text-xl sm:text-2xl font-extrabold tracking-wide transition-all duration-200";
-        span.textContent = chunk;
-        chunksEl.appendChild(span);
-      });
-
-      // Speed buttons highlight
-      document.querySelectorAll(".speed-btn").forEach(btn => {
-        const isSelected = Number(btn.dataset.speed) === state.paceMs;
-        btn.className = isSelected
-          ? "speed-btn px-2.5 py-1 rounded-lg border border-amber-500 bg-amber-500/20 font-bold cursor-pointer"
-          : "speed-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)] cursor-pointer";
-      });
-    }
-
-    function stopObbyPace() {
-      if (paceInterval) clearInterval(paceInterval);
-      if (timerInterval) clearInterval(timerInterval);
-      paceInterval = null;
-      timerInterval = null;
-      activeChunkIdx = -1;
-      document.getElementById("btn-obby-pace").textContent = "▶ Iniciar Guía";
-      document.querySelectorAll(".chunk-box").forEach(el => {
-        el.classList.remove("chunk-active", "bg-amber-500", "text-slate-950", "border-amber-600");
-        el.classList.add("bg-[var(--secondary)]", "border-[var(--border)]");
-      });
-    }
-
-    function highlightChunk(idx) {
-      const boxes = document.querySelectorAll(".chunk-box");
-      boxes.forEach((el, i) => {
-        if (i === idx) {
-          el.classList.add("chunk-active", "bg-amber-500", "text-slate-950", "border-amber-600");
-          el.classList.remove("bg-[var(--secondary)]", "border-[var(--border)]");
-        } else {
-          el.classList.remove("chunk-active", "bg-amber-500", "text-slate-950", "border-amber-600");
-          el.classList.add("bg-[var(--secondary)]", "border-[var(--border)]");
-        }
-      });
-    }
-
-    document.querySelectorAll(".speed-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.paceMs = Number(btn.dataset.speed);
-        saveState();
-        renderObby();
-      });
-    });
-
-    document.getElementById("btn-obby-pace").addEventListener("click", () => {
-      if (paceInterval) {
-        stopObbyPace();
-        return;
       }
-      const mission = OBBY_MISSIONS[state.obbyIndex % OBBY_MISSIONS.length];
-      obbyStartTime = performance.now();
-      activeChunkIdx = 0;
-      highlightChunk(0);
-      document.getElementById("btn-obby-pace").textContent = "⏹ Detener Guía";
+    }
 
-      timerInterval = setInterval(() => {
-        const secs = ((performance.now() - obbyStartTime) / 1000).toFixed(1);
-        document.getElementById("obby-timer").textContent = `⏱️ ${secs} s`;
-      }, 100);
+    function spawnFloatingText(x, y, text, color = "#fde68a") {
+      floatingTexts.push({ x, y, text, color, life: 45 });
+    }
 
-      paceInterval = setInterval(() => {
-        activeChunkIdx++;
-        if (activeChunkIdx >= mission.chunks.length) {
-          clearInterval(paceInterval);
-          paceInterval = null;
-          document.getElementById("btn-obby-pace").textContent = "▶ Repetir Guía";
-          highlightChunk(-1);
-        } else {
-          highlightChunk(activeChunkIdx);
-        }
-      }, state.paceMs);
-    });
+    // ==================== OVERLAYS (READING INTEGRATED) ====================
+    const overlay = document.getElementById("modal-overlay");
+    const modalContent = document.getElementById("modal-content");
+    let paceTimer = null;
 
-    document.getElementById("btn-obby-listen").addEventListener("click", () => {
-      const mission = OBBY_MISSIONS[state.obbyIndex % OBBY_MISSIONS.length];
-      speakSpanish(mission.chunks.join(" "));
-    });
-
-    document.getElementById("btn-obby-done").addEventListener("click", () => {
-      const elapsed = obbyStartTime ? ((performance.now() - obbyStartTime) / 1000).toFixed(1) : null;
-      stopObbyPace();
-      playCoinSound();
-      state.coins += 15;
-      state.streak += 1;
-
-      const idx = state.obbyIndex % OBBY_MISSIONS.length;
-      let recordMsg = "";
-      if (elapsed) {
-        const prev = state.bestTimes[idx];
-        if (!prev || Number(elapsed) < Number(prev)) {
-          state.bestTimes[idx] = elapsed;
-          recordMsg = ` 🏆 ¡Nuevo récord: ${elapsed} s!`;
-        } else {
-          recordMsg = ` ⏱️ Tiempo: ${elapsed} s (Récord: ${prev} s)`;
-        }
+    function closeModal() {
+      if (paceTimer) {
+        clearInterval(paceTimer);
+        paceTimer = null;
       }
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      overlay.classList.remove("active");
+      modalOpen = false;
+      keys.left = keys.right = keys.jump = false;
+    }
 
-      const fb = document.getElementById("obby-feedback");
-      fb.textContent = `¡Genial! +15 🪙 Monedas de Miel.${recordMsg}`;
-      fb.classList.remove("hidden");
+    function openBridgeModal(bridge) {
+      modalOpen = true;
+      keys.left = keys.right = keys.jump = false;
+      overlay.classList.add("active");
 
-      setTimeout(() => {
-        state.obbyIndex = (state.obbyIndex + 1) % OBBY_MISSIONS.length;
+      modalContent.innerHTML = `
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">🌉 Puente de Palabras</span>
+            <h2 class="modal-title">${bridge.title}</h2>
+          </div>
+          <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
+        </div>
+        <p style="color:#cbd5e1; margin:0; font-size:15px;">
+          Lee cada bloque de un vistazo para construir el puente y poder cruzar saltando:
+        </p>
+        <div class="chunk-row" id="m-chunks">
+          ${bridge.chunks.map((c, i) => `<div class="chunk-pill" data-idx="${i}">${c}</div>`).join("")}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px;">
+          <button class="blox-btn btn-sky" id="m-pace">▶ Leer con guía</button>
+          <button class="blox-btn btn-ghost" id="m-speak">🔊 Escuchar al Oso</button>
+          <button class="blox-btn btn-primary" id="m-build">✅ ¡Leído! Construir puente (+10 🪙)</button>
+        </div>
+      `;
+
+      document.getElementById("m-close").onclick = closeModal;
+      document.getElementById("m-speak").onclick = () => speakSpanish(bridge.chunks.join(" "));
+
+      const pills = modalContent.querySelectorAll(".chunk-pill");
+      function runPace() {
+        if (paceTimer) clearInterval(paceTimer);
+        let idx = 0;
+        pills.forEach(p => p.classList.remove("lit", "done"));
+        pills[0].classList.add("lit");
+        paceTimer = setInterval(() => {
+          pills[idx].classList.remove("lit");
+          pills[idx].classList.add("done");
+          idx++;
+          if (idx >= pills.length) {
+            clearInterval(paceTimer);
+            paceTimer = null;
+          } else {
+            pills[idx].classList.add("lit");
+          }
+        }, 950);
+      }
+      document.getElementById("m-pace").onclick = runPace;
+      runPace();
+
+      document.getElementById("m-build").onclick = () => {
+        bridge.unlocked = true;
+        bridge.platforms.forEach(bp => {
+          zoneRuntime.platforms.push({ ...bp, type: "word" });
+          spawnParticles(bp.x + bp.w / 2, bp.y, "#fbbf24", 10);
+        });
+        state.coins += 10;
+        state.streak += 1;
         saveState();
-        renderObby();
-      }, 1500);
-      saveState();
-    });
+        sfx.unlock();
+        spawnFloatingText(player.x, player.y - 25, "¡Puente construido! +10 🪙", "#6ee7b7");
+        closeModal();
+      };
+    }
 
-    // ==================== MODO 2: ELIGE LA PUERTA ====================
-    function renderDoors() {
-      const idx = state.doorIndex % DOOR_CHALLENGES.length;
-      const challenge = DOOR_CHALLENGES[idx];
-      document.getElementById("door-num").textContent = idx + 1;
-      document.getElementById("door-clue").textContent = challenge.clue;
-      document.getElementById("door-feedback").classList.add("hidden");
+    function openGateModal(gate) {
+      modalOpen = true;
+      keys.left = keys.right = keys.jump = false;
+      overlay.classList.add("active");
 
-      const optsEl = document.getElementById("door-options");
-      optsEl.innerHTML = "";
-      challenge.options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "blox-btn bg-[var(--secondary)] hover:bg-amber-500/15 border-2 border-[var(--border)] rounded-2xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer";
-        btn.innerHTML = `
-          <span class="text-4xl">${opt.emoji}</span>
-          <span class="text-base sm:text-lg font-extrabold">${opt.label}</span>
-        `;
-        btn.addEventListener("click", () => {
-          const fb = document.getElementById("door-feedback");
-          fb.classList.remove("hidden", "bg-emerald-500/15", "border-emerald-500/40", "bg-rose-500/15", "border-rose-500/40");
+      modalContent.innerHTML = `
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">🚪 Puerta Mágica</span>
+            <h2 class="modal-title">${gate.guardian}</h2>
+          </div>
+          <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
+        </div>
+        <div class="clue-box">${gate.clue}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:14px; color:#94a3b8; font-weight:700;">Elige la respuesta correcta para abrir el paso:</span>
+          <button class="blox-btn btn-ghost" id="m-speak" style="padding:6px 12px; font-size:13px;">🔊 Escuchar</button>
+        </div>
+        <div class="options-grid" id="m-options">
+          ${gate.options.map((opt, idx) => `
+            <button class="option-card" data-idx="${idx}">
+              <span style="font-size:36px">${opt.emoji}</span>
+              <span>${opt.label}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="feedback-banner" id="m-feedback"></div>
+      `;
+
+      document.getElementById("m-close").onclick = closeModal;
+      document.getElementById("m-speak").onclick = () => speakSpanish(gate.clue);
+
+      const fb = document.getElementById("m-feedback");
+      modalContent.querySelectorAll(".option-card").forEach(btn => {
+        btn.onclick = () => {
+          const opt = gate.options[Number(btn.dataset.idx)];
           if (opt.correct) {
-            playSuccessSound();
+            btn.classList.add("right");
+            fb.textContent = "¡Correcto! ¡Puerta desbloqueada! (+15 🪙)";
+            fb.className = "feedback-banner show ok";
+            gate.unlocked = true;
+            state.coins += 15;
+            state.streak += 1;
+            saveState();
+            sfx.unlock();
+            spawnParticles(gate.x, gate.y - 40, "#10b981", 20);
+            spawnFloatingText(gate.x, gate.y - 60, "+15 🪙", "#6ee7b7");
+            setTimeout(closeModal, 750);
+          } else {
+            btn.classList.add("wrong");
+            state.streak = 0;
+            saveState();
+            sfx.err();
+            fb.textContent = "Casi... Lee la pista otra vez e inténtalo de nuevo.";
+            fb.className = "feedback-banner show err";
+          }
+        };
+      });
+    }
+
+    function openChestModal(chest) {
+      modalOpen = true;
+      keys.left = keys.right = keys.jump = false;
+      overlay.classList.add("active");
+
+      const shuffled = [...chest.options].sort(() => Math.random() - 0.5);
+      modalContent.innerHTML = `
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">⚡ Cofre Relámpago</span>
+            <h2 class="modal-title">¡Lectura Rápida!</h2>
+          </div>
+          <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
+        </div>
+        <div style="text-align:center;">
+          <p style="color:#cbd5e1; margin:0; font-size:15px;">Toca la palabra exacta para abrir el cofre y ganar un Turbo:</p>
+          <div class="flash-word-box">${chest.word}</div>
+        </div>
+        <div class="options-grid" style="grid-template-columns: repeat(2, 1fr);">
+          ${shuffled.map(w => `
+            <button class="option-card flash-opt" data-word="${w}" style="font-size:20px; padding:18px;">
+              ${w}
+            </button>
+          `).join("")}
+        </div>
+        <div class="feedback-banner" id="m-feedback"></div>
+      `;
+
+      document.getElementById("m-close").onclick = closeModal;
+      const fb = document.getElementById("m-feedback");
+      modalContent.querySelectorAll(".flash-opt").forEach(btn => {
+        btn.onclick = () => {
+          if (btn.dataset.word === chest.word) {
+            btn.classList.add("right");
+            chest.opened = true;
             state.coins += 20;
             state.streak += 1;
-            fb.classList.add("bg-emerald-500/15", "border", "border-emerald-500/40");
-            fb.textContent = "¡Puerta correcta! El Oso avanzó. +20 🪙";
+            player.boostTimer = 300; // 5 seconds speed boost!
             saveState();
-            setTimeout(() => {
-              state.doorIndex = (state.doorIndex + 1) % DOOR_CHALLENGES.length;
-              saveState();
-              renderDoors();
-            }, 1300);
+            sfx.unlock();
+            spawnParticles(chest.x, chest.y - 20, "#fbbf24", 22);
+            spawnFloatingText(chest.x, chest.y - 40, "¡TURBO +20 🪙!", "#fde68a");
+            fb.textContent = "¡Genial! +20 🪙 y ¡Velocidad Turbo activada!";
+            fb.className = "feedback-banner show ok";
+            setTimeout(closeModal, 700);
           } else {
-            playErrorSound();
+            btn.classList.add("wrong");
             state.streak = 0;
-            fb.classList.add("bg-rose-500/15", "border", "border-rose-500/40");
-            fb.textContent = "¡Casi! Lee otra vez la pista con calma 🔍";
             saveState();
+            sfx.err();
+            fb.textContent = "¡Fíjate bien en las letras!";
+            fb.className = "feedback-banner show err";
           }
-        });
-        optsEl.appendChild(btn);
+        };
       });
     }
 
-    document.getElementById("btn-door-listen").addEventListener("click", () => {
-      const challenge = DOOR_CHALLENGES[state.doorIndex % DOOR_CHALLENGES.length];
-      speakSpanish(challenge.clue);
-    });
+    function openShopModal() {
+      modalOpen = true;
+      keys.left = keys.right = keys.jump = false;
+      overlay.classList.add("active");
 
-    // ==================== MODO 3: PALABRA RELÁMPAGO ====================
-    let flashRound = 1;
-    let flashHits = 0;
-    let flashTargetWord = "";
-
-    function renderFlash() {
-      document.getElementById("flash-round").textContent = flashRound;
-      document.getElementById("flash-score").textContent = `Aciertos: ${flashHits}`;
-      document.getElementById("flash-feedback").classList.add("hidden");
-
-      const shuffled = [...FLASH_WORDS].sort(() => Math.random() - 0.5);
-      flashTargetWord = shuffled[0];
-      const choices = shuffled.slice(0, 4).sort(() => Math.random() - 0.5);
-
-      document.getElementById("flash-target").textContent = flashTargetWord;
-      const optsEl = document.getElementById("flash-options");
-      optsEl.innerHTML = "";
-
-      choices.forEach(word => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "blox-btn bg-[var(--secondary)] hover:bg-amber-500/15 border-2 border-[var(--border)] rounded-2xl py-4 px-3 text-xl font-black tracking-wide cursor-pointer";
-        btn.textContent = word;
-        btn.addEventListener("click", () => {
-          const fb = document.getElementById("flash-feedback");
-          fb.classList.remove("hidden", "bg-emerald-500/15", "border-emerald-500/40", "bg-rose-500/15", "border-rose-500/40");
-          if (word === flashTargetWord) {
-            playCoinSound();
-            flashHits++;
-            state.coins += 5;
-            state.streak += 1;
-            fb.classList.add("bg-emerald-500/15", "border", "border-emerald-500/40");
-            fb.textContent = "⚡ ¡Súper rápido! +5 🪙";
-          } else {
-            playErrorSound();
-            state.streak = 0;
-            fb.classList.add("bg-rose-500/15", "border", "border-rose-500/40");
-            fb.textContent = `Era ${flashTargetWord}. ¡Vamos a la siguiente!`;
-          }
-          saveState();
-          setTimeout(() => {
-            if (flashRound >= 10) {
-              flashRound = 1;
-              flashHits = 0;
-            } else {
-              flashRound++;
-            }
-            renderFlash();
-          }, 700);
-        });
-        optsEl.appendChild(btn);
-      });
-    }
-
-    // ==================== MODO 4: TIENDA DE OSOS ====================
-    function renderShop() {
-      const equipped = SKINS.find(s => s.id === state.equippedSkin) || SKINS[0];
-      document.getElementById("shop-preview-emoji").textContent = equipped.emoji;
-      document.getElementById("shop-preview-name").textContent = equipped.name;
-
-      const grid = document.getElementById("shop-grid");
-      grid.innerHTML = "";
-      SKINS.forEach(skin => {
-        const unlocked = state.unlockedSkins.includes(skin.id);
-        const isEquipped = state.equippedSkin === skin.id;
-        const canBuy = state.coins >= skin.price;
-
-        const card = document.createElement("div");
-        card.className = `rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${
-          isEquipped ? "border-amber-500 bg-amber-500/10" : "border-[var(--border)] bg-[var(--secondary)]"
-        }`;
-
-        card.innerHTML = `
-          <div class="flex items-center gap-3">
-            <span class="text-4xl">${skin.emoji}</span>
+      function renderShop() {
+        modalContent.innerHTML = `
+          <div class="modal-header">
             <div>
-              <h3 class="font-extrabold text-sm">${skin.name}</h3>
-              <p class="text-xs text-[var(--muted-foreground)]">${skin.desc}</p>
+              <span class="modal-tag">🐻 Personalización</span>
+              <h2 class="modal-title">Tienda del Oso (🪙 ${state.coins})</h2>
             </div>
+            <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
+          </div>
+          <div class="shop-grid">
+            ${SKINS.map(skin => {
+              const unlocked = state.unlockedSkins.includes(skin.id);
+              const equipped = state.equippedSkin === skin.id;
+              const canBuy = state.coins >= skin.price;
+              return `
+                <div class="skin-card ${equipped ? "equipped" : ""}">
+                  <div style="text-align:center;">
+                    <div style="font-size:40px">${skin.emoji}</div>
+                    <div style="font-weight:900; font-size:15px; margin-top:4px;">${skin.name}</div>
+                    <div style="font-size:12px; color:#94a3b8; margin-top:2px;">${skin.desc}</div>
+                  </div>
+                  ${
+                    equipped
+                      ? `<button class="blox-btn btn-amber" disabled style="width:100%; padding:8px; font-size:13px; opacity:0.9;">✅ Equipado</button>`
+                      : unlocked
+                        ? `<button class="blox-btn btn-sky shop-equip" data-id="${skin.id}" style="width:100%; padding:8px; font-size:13px;">Equipar</button>`
+                        : `<button class="blox-btn ${canBuy ? "btn-primary" : "btn-ghost"} shop-buy" data-id="${skin.id}" ${canBuy ? "" : "disabled"} style="width:100%; padding:8px; font-size:13px;">🪙 ${skin.price}</button>`
+                  }
+                </div>
+              `;
+            }).join("")}
           </div>
         `;
+        document.getElementById("m-close").onclick = closeModal;
+        modalContent.querySelectorAll(".shop-equip").forEach(b => {
+          b.onclick = () => { state.equippedSkin = b.dataset.id; saveState(); sfx.coin(); renderShop(); };
+        });
+        modalContent.querySelectorAll(".shop-buy").forEach(b => {
+          b.onclick = () => {
+            const skin = SKINS.find(s => s.id === b.dataset.id);
+            if (skin && state.coins >= skin.price) {
+              state.coins -= skin.price;
+              state.unlockedSkins.push(skin.id);
+              state.equippedSkin = skin.id;
+              saveState();
+              sfx.unlock();
+              renderShop();
+            }
+          };
+        });
+      }
+      renderShop();
+    }
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        if (isEquipped) {
-          btn.className = "w-full py-2 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-500 border border-emerald-500/40";
-          btn.textContent = "✓ Equipado";
-          btn.disabled = true;
-        } else if (unlocked) {
-          btn.className = "blox-btn w-full py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 cursor-pointer";
-          btn.textContent = "Equipar";
-          btn.addEventListener("click", () => {
-            state.equippedSkin = skin.id;
-            playSuccessSound();
-            saveState();
-            renderShop();
-            renderObby();
-          });
-        } else {
-          btn.className = canBuy
-            ? "blox-btn w-full py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-white cursor-pointer"
-            : "w-full py-2 rounded-xl text-xs font-extrabold bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] opacity-70 cursor-not-allowed";
-          btn.textContent = `Desbloquear · ${skin.price} 🪙`;
-          btn.disabled = !canBuy;
-          btn.addEventListener("click", () => {
-            if (state.coins < skin.price) return;
-            state.coins -= skin.price;
-            state.unlockedSkins.push(skin.id);
-            state.equippedSkin = skin.id;
-            playSuccessSound();
-            saveState();
-            renderShop();
-            renderObby();
-          });
-        }
-        card.appendChild(btn);
-        grid.appendChild(card);
+    function openZonesModal() {
+      modalOpen = true;
+      keys.left = keys.right = keys.jump = false;
+      overlay.classList.add("active");
+
+      modalContent.innerHTML = `
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">🗺️ Mapa del Mundo</span>
+            <h2 class="modal-title">Elige una Zona</h2>
+          </div>
+          <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${ZONES.map((z, i) => {
+            const active = i === currentZoneIdx;
+            return `
+              <button class="blox-btn ${active ? "btn-amber" : "btn-ghost"} zone-pick" data-idx="${i}" style="justify-content:space-between; width:100%;">
+                <span>${z.badge}</span>
+                <span>${active ? "📍 Jugando" : "Ir aquí ➔"}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+      document.getElementById("m-close").onclick = closeModal;
+      modalContent.querySelectorAll(".zone-pick").forEach(b => {
+        b.onclick = () => {
+          loadZone(Number(b.dataset.idx));
+          closeModal();
+        };
       });
     }
 
-    document.getElementById("btn-reset-progress").addEventListener("click", () => {
-      if (confirm("¿Seguro que quieres reiniciar las monedas y los trajes?")) {
-        state = { ...DEFAULT_STATE };
-        saveState();
-        renderObby();
-        renderDoors();
-        renderShop();
-      }
-    });
+    function openVictoryModal() {
+      modalOpen = true;
+      keys.left = keys.right = keys.jump = false;
+      overlay.classList.add("active");
+      sfx.win();
 
-    // ==================== INIT ====================
-    renderHUD();
-    renderObby();
-    renderDoors();
-    renderFlash();
+      modalContent.innerHTML = `
+        <div style="text-align:center; padding:10px 4px;">
+          <div style="font-size:64px; margin-bottom:6px;">🏆🐻🎉</div>
+          <span class="modal-tag">¡Aventura Completada!</span>
+          <h2 class="modal-title" style="font-size:28px; margin-top:8px;">¡Eres un Campeón Lector!</h2>
+          <p style="color:#cbd5e1; font-size:16px; margin:10px 0 18px;">
+            Has superado las 3 zonas, cruzado todos los puentes de palabras y abierto las puertas mágicas.
+          </p>
+          <div style="display:flex; justify-content:center; gap:14px; margin-bottom:20px;">
+            <div class="hud-pill">🪙 ${state.coins} Monedas</div>
+            <div class="hud-pill">🔥 Racha: ${state.streak}</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+            <button class="blox-btn btn-amber" id="v-shop">🐻 Ir a la Tienda</button>
+            <button class="blox-btn btn-primary" id="v-replay">🔄 Jugar desde Zona 1</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("v-shop").onclick = () => openShopModal();
+      document.getElementById("v-replay").onclick = () => { loadZone(0); closeModal(); };
+    }
+
+    document.getElementById("btn-shop").onclick = openShopModal;
+    document.getElementById("btn-zones").onclick = openZonesModal;
+    document.getElementById("btn-sound").onclick = () => { state.soundOn = !state.soundOn; saveState(); };
+
+    // ==================== PHYSICS & UPDATE ====================
+    function rectsOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function update() {
+      tick++;
+      if (modalOpen) return;
+
+      const z = ZONES[currentZoneIdx];
+
+      // Moving platforms
+      for (const p of zoneRuntime.platforms) {
+        if (p.type === "moving") {
+          p.prevX = p.x;
+          p.x += p.vx;
+          if (p.x <= p.minX || p.x >= p.maxX) p.vx *= -1;
+        }
+      }
+
+      // Horizontal movement
+      const speed = player.boostTimer > 0 ? 6.6 : 4.7;
+      if (player.boostTimer > 0) player.boostTimer--;
+
+      if (keys.left) {
+        player.vx = -speed;
+        player.facing = -1;
+        player.walkAnim += 0.22;
+      } else if (keys.right) {
+        player.vx = speed;
+        player.facing = 1;
+        player.walkAnim += 0.22;
+      } else {
+        player.vx *= 0.72;
+        if (Math.abs(player.vx) < 0.1) player.vx = 0;
+      }
+
+      // Coyote & Jump Buffer
+      if (player.onGround) player.coyote = 7;
+      else if (player.coyote > 0) player.coyote--;
+
+      if (jumpBuffered > 0) jumpBuffered--;
+
+      if (jumpBuffered > 0 && player.coyote > 0) {
+        player.vy = -12.6;
+        player.onGround = false;
+        player.coyote = 0;
+        jumpBuffered = 0;
+        sfx.jump();
+        spawnParticles(player.x + player.w / 2, player.y + player.h, "#e2e8f0", 6);
+      }
+
+      // Gravity
+      player.vy = Math.min(player.vy + 0.58, 15);
+
+      // Move X + Gate collision
+      player.x += player.vx;
+      if (player.x < 0) player.x = 0;
+      if (player.x + player.w > z.worldWidth) player.x = z.worldWidth - player.w;
+
+      for (const g of zoneRuntime.gates) {
+        if (!g.unlocked) {
+          const gateBox = { x: g.x - 18, y: g.y - 120, w: 36, h: 120 };
+          if (rectsOverlap(player, gateBox)) {
+            if (player.vx > 0) player.x = gateBox.x - player.w - 2;
+            else if (player.vx < 0) player.x = gateBox.x + gateBox.w + 2;
+            openGateModal(g);
+            return;
+          }
+        }
+      }
+
+      // Move Y + Platform collisions
+      const prevBottom = player.y + player.h;
+      player.y += player.vy;
+      player.onGround = false;
+
+      for (const p of zoneRuntime.platforms) {
+        const horiz = player.x + player.w > p.x + 4 && player.x < p.x + p.w - 4;
+        if (horiz && player.vy >= 0 && prevBottom <= p.y + 12 && player.y + player.h >= p.y) {
+          player.y = p.y - player.h;
+          if (p.type === "bounce") {
+            player.vy = -16.5;
+            player.onGround = false;
+            sfx.bounce();
+            spawnParticles(player.x + player.w / 2, p.y, "#fbbf24", 10);
+          } else {
+            player.vy = 0;
+            player.onGround = true;
+            if (p.type === "moving" && p.prevX !== undefined) {
+              player.x += (p.x - p.prevX);
+            }
+          }
+        }
+      }
+
+      // Hazard / Fall respawn
+      if (player.y > 530) {
+        sfx.err();
+        player.x = player.respawnX;
+        player.y = player.respawnY - 60;
+        player.vx = 0;
+        player.vy = 0;
+        spawnParticles(player.x + player.w / 2, player.y + player.h / 2, "#38bdf8", 12);
+        spawnFloatingText(player.x, player.y - 20, "¡Ups! Intenta de nuevo", "#fda4af");
+      }
+
+      // Coins
+      for (const c of zoneRuntime.coins) {
+        if (!c.collected) {
+          const dx = (player.x + player.w / 2) - c.x;
+          const dy = (player.y + player.h / 2) - c.y;
+          if (dx * dx + dy * dy < 32 * 32) {
+            c.collected = true;
+            state.coins += 5;
+            saveState();
+            sfx.coin();
+            spawnParticles(c.x, c.y, "#fbbf24", 10);
+            spawnFloatingText(c.x, c.y - 16, "+5 🪙", "#fde68a");
+          }
+        }
+      }
+
+      // Checkpoints
+      for (const cp of zoneRuntime.checkpoints) {
+        if (!cp.active && Math.abs((player.x + player.w / 2) - cp.x) < 36 && Math.abs((player.y + player.h) - cp.y) < 60) {
+          cp.active = true;
+          player.respawnX = cp.x - player.w / 2;
+          player.respawnY = cp.y;
+          sfx.unlock();
+          spawnParticles(cp.x, cp.y - 40, "#4ade80", 14);
+          spawnFloatingText(cp.x, cp.y - 55, "¡Checkpoint!", "#86efac");
+        }
+      }
+
+      // Bridge Signposts
+      for (const b of zoneRuntime.bridges) {
+        if (!b.unlocked && Math.abs((player.x + player.w / 2) - b.signX) < 36 && Math.abs((player.y + player.h) - b.signY) < 60) {
+          openBridgeModal(b);
+          return;
+        }
+      }
+
+      // Flash Chests
+      for (const ch of zoneRuntime.chests) {
+        if (!ch.opened && Math.abs((player.x + player.w / 2) - ch.x) < 38 && Math.abs((player.y + player.h) - ch.y) < 55) {
+          openChestModal(ch);
+          return;
+        }
+      }
+
+      // Goal Portal / Trophy
+      if (Math.abs((player.x + player.w / 2) - zoneRuntime.goal.x) < 44 && Math.abs((player.y + player.h) - zoneRuntime.goal.y) < 80) {
+        if (currentZoneIdx < ZONES.length - 1) {
+          sfx.win();
+          const nextIdx = currentZoneIdx + 1;
+          loadZone(nextIdx);
+          spawnFloatingText(player.x + 20, player.y - 30, `¡Bienvenido a ${ZONES[nextIdx].name}!`, "#fde68a");
+        } else {
+          openVictoryModal();
+        }
+      }
+
+      // Camera smooth follow
+      const targetCam = Math.max(0, Math.min(z.worldWidth - viewW, player.x - viewW * 0.36));
+      cameraX += (targetCam - cameraX) * 0.12;
+
+      // Particles & Floating Texts
+      particles = particles.filter(pt => {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.14;
+        pt.life--;
+        return pt.life > 0;
+      });
+      floatingTexts = floatingTexts.filter(ft => {
+        ft.y -= 0.9;
+        ft.life--;
+        return ft.life > 0;
+      });
+    }
+
+    // ==================== RENDERING ====================
+    function drawBear(x, y, w, h) {
+      const skin = SKINS.find(s => s.id === state.equippedSkin) || SKINS[0];
+      ctx.save();
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      ctx.translate(cx, cy);
+      if (player.facing === -1) ctx.scale(-1, 1);
+
+      // Boost aura
+      if (player.boostTimer > 0) {
+        ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 30, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const bob = player.onGround && Math.abs(player.vx) > 0.5 ? Math.sin(player.walkAnim) * 2.5 : 0;
+
+      // Ears
+      ctx.fillStyle = skin.color;
+      ctx.beginPath();
+      ctx.arc(-11, -18 + bob, 7, 0, Math.PI * 2);
+      ctx.arc(11, -18 + bob, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Body / Head (Blocky Roblox-Bear style!)
+      ctx.fillStyle = skin.color;
+      ctx.beginPath();
+      ctx.roundRect(-16, -18 + bob, 32, 34, 10);
+      ctx.fill();
+
+      // Belly / Snout patch
+      ctx.fillStyle = skin.belly;
+      ctx.beginPath();
+      ctx.roundRect(-10, -2 + bob, 20, 14, 7);
+      ctx.fill();
+
+      // Eyes
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(5, -8 + bob, 2.8, 0, Math.PI * 2);
+      ctx.arc(-4, -8 + bob, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nose
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.ellipse(2, -1 + bob, 3.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Feet
+      const footOffset = player.onGround && Math.abs(player.vx) > 0.5 ? Math.sin(player.walkAnim) * 4 : 0;
+      ctx.fillStyle = skin.color;
+      ctx.beginPath();
+      ctx.roundRect(-14, 14 + footOffset, 10, 8, 4);
+      ctx.roundRect(4, 14 - footOffset, 10, 8, 4);
+      ctx.fill();
+
+      // Skin Accessories
+      if (skin.hat === "ninja") {
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(-16, -15 + bob, 32, 5);
+        ctx.fillRect(-22, -15 + bob, 7, 4);
+      } else if (skin.hat === "astro") {
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, -4 + bob, 21, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (skin.hat === "pirate") {
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.moveTo(-18, -16 + bob);
+        ctx.lineTo(0, -28 + bob);
+        ctx.lineTo(18, -16 + bob);
+        ctx.closePath();
+        ctx.fill();
+      } else if (skin.hat === "robot") {
+        ctx.fillStyle = "#22d3ee";
+        ctx.fillRect(-12, -11 + bob, 24, 6);
+      } else if (skin.hat === "king") {
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.moveTo(-12, -17 + bob);
+        ctx.lineTo(-10, -28 + bob);
+        ctx.lineTo(-3, -21 + bob);
+        ctx.lineTo(0, -30 + bob);
+        ctx.lineTo(3, -21 + bob);
+        ctx.lineTo(10, -28 + bob);
+        ctx.lineTo(12, -17 + bob);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function draw() {
+      const z = ZONES[currentZoneIdx];
+      // Scale vertical coordinate so y=440 ground sits comfortably in viewport
+      const scaleY = viewH / 580;
+
+      // Sky gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+      grad.addColorStop(0, z.skyTop);
+      grad.addColorStop(1, z.skyBottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      ctx.save();
+      ctx.scale(1, scaleY);
+
+      // Parallax clouds
+      ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+      for (let i = 0; i < 8; i++) {
+        const cx = ((i * 340 - cameraX * 0.25) % (viewW + 400));
+        const drawX = cx < -150 ? cx + viewW + 400 : cx;
+        const cy = 70 + (i % 3) * 45;
+        ctx.beginPath();
+        ctx.arc(drawX, cy, 26, 0, Math.PI * 2);
+        ctx.arc(drawX + 26, cy - 8, 32, 0, Math.PI * 2);
+        ctx.arc(drawX + 54, cy, 24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Parallax distant hills
+      ctx.fillStyle = z.hillColor;
+      ctx.globalAlpha = 0.45;
+      for (let i = 0; i < 8; i++) {
+        const hx = i * 420 - (cameraX * 0.45) % 420;
+        ctx.beginPath();
+        ctx.arc(hx, 490, 210, Math.PI, 0);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // World camera transform
+      ctx.translate(-cameraX, 0);
+
+      // Hazard floor (Water / Lava / Clouds)
+      ctx.fillStyle = z.hazardColor;
+      ctx.fillRect(cameraX, 515, viewW + 20, 80);
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      for (let wx = Math.floor(cameraX / 60) * 60; wx < cameraX + viewW + 60; wx += 60) {
+        const waveY = 515 + Math.sin(tick * 0.08 + wx * 0.05) * 4;
+        ctx.fillRect(wx, waveY, 36, 5);
+      }
+
+      // Platforms
+      for (const p of zoneRuntime.platforms) {
+        if (p.type === "ground") {
+          ctx.fillStyle = z.groundColor;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+          ctx.fillStyle = z.topGrass;
+          ctx.fillRect(p.x, p.y, p.w, 14);
+        } else if (p.type === "bounce") {
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.roundRect(p.x, p.y, p.w, p.h, 8);
+          ctx.fill();
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(p.x + 8, p.y + 3, p.w - 16, 5);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("▲ SALTO", p.x + p.w / 2, p.y + 16);
+        } else if (p.type === "word") {
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.roundRect(p.x, p.y, p.w, p.h, 8);
+          ctx.fill();
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "900 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(p.label, p.x + p.w / 2, p.y + 16);
+        } else {
+          ctx.fillStyle = p.type === "moving" ? "#38bdf8" : "#92400e";
+          ctx.beginPath();
+          ctx.roundRect(p.x, p.y, p.w, p.h, 7);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.25)";
+          ctx.fillRect(p.x + 6, p.y + 3, p.w - 12, 4);
+        }
+      }
+
+      // Checkpoints
+      for (const cp of zoneRuntime.checkpoints) {
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(cp.x - 3, cp.y - 54, 6, 54);
+        ctx.fillStyle = cp.active ? "#10b981" : "#f43f5e";
+        ctx.beginPath();
+        ctx.moveTo(cp.x + 3, cp.y - 54);
+        ctx.lineTo(cp.x + 32, cp.y - 42);
+        ctx.lineTo(cp.x + 3, cp.y - 30);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Bridge Signposts
+      for (const b of zoneRuntime.bridges) {
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(b.signX - 4, b.signY - 46, 8, 46);
+        ctx.fillStyle = b.unlocked ? "#10b981" : "#f59e0b";
+        ctx.beginPath();
+        ctx.roundRect(b.signX - 24, b.signY - 68, 48, 30, 8);
+        ctx.fill();
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(b.unlocked ? "✓" : "📖", b.signX, b.signY - 47);
+      }
+
+      // Magic Gates
+      for (const g of zoneRuntime.gates) {
+        if (!g.unlocked) {
+          ctx.fillStyle = "#334155";
+          ctx.beginPath();
+          ctx.roundRect(g.x - 18, g.y - 115, 36, 115, 8);
+          ctx.fill();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.font = "24px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("🔒", g.x, g.y - 55);
+        } else {
+          ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
+          ctx.fillRect(g.x - 16, g.y - 110, 32, 110);
+        }
+      }
+
+      // Flash Chests
+      for (const ch of zoneRuntime.chests) {
+        ctx.font = "30px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ch.opened ? "📭" : "🧰", ch.x, ch.y - 6);
+        if (!ch.opened) {
+          ctx.fillStyle = "#fde68a";
+          ctx.font = "900 11px sans-serif";
+          ctx.fillText("⚡ COFRE", ch.x, ch.y - 36);
+        }
+      }
+
+      // Coins
+      for (const c of zoneRuntime.coins) {
+        if (c.collected) continue;
+        const bobY = c.y + Math.sin(tick * 0.1 + c.x * 0.05) * 4;
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(c.x, bobY, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = "#78350f";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("$", c.x, bobY + 4);
+      }
+
+      // Goal Portal / Trophy
+      const gx = zoneRuntime.goal.x;
+      const gy = zoneRuntime.goal.y;
+      ctx.fillStyle = "rgba(168, 85, 247, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(gx, gy - 45, 28, 45, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#e879f9";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.font = "32px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(currentZoneIdx < ZONES.length - 1 ? "🌀" : "🏆", gx, gy - 34);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(zoneRuntime.goal.label, gx, gy - 98);
+
+      // Bear Player
+      drawBear(player.x, player.y, player.w, player.h);
+
+      // Particles
+      for (const pt of particles) {
+        ctx.globalAlpha = pt.life / pt.maxLife;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+      }
+      ctx.globalAlpha = 1;
+
+      // Floating Texts
+      for (const ft of floatingTexts) {
+        ctx.globalAlpha = Math.min(1, ft.life / 20);
+        ctx.fillStyle = ft.color;
+        ctx.font = "900 16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // Boot
+    loadZone(0);
+    loop();
   </script>
 </body>
 </html>
