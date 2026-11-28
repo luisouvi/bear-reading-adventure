@@ -179,6 +179,10 @@
       #controls-hint { display: none; }
     }
 
+    #touch-controls.force-show {
+      display: flex !important;
+    }
+
     /* Interactive Overlays (Reading Challenges, Shop, Victory) */
     .overlay-backdrop {
       position: absolute;
@@ -406,6 +410,7 @@
       <div class="hud-group">
         <button class="hud-pill hud-btn" id="btn-zones" title="Cambiar de zona">🗺️ Zonas</button>
         <button class="hud-pill hud-btn" id="btn-shop" title="Tienda de trajes del Oso">🐻 Trajes</button>
+        <button class="hud-pill hud-btn" id="btn-touch-toggle" title="Botones en pantalla">🎮</button>
         <button class="hud-pill hud-btn" id="btn-sound" title="Sonido">🔊</button>
       </div>
     </div>
@@ -1245,6 +1250,12 @@
     document.getElementById("btn-shop").onclick = openShopModal;
     document.getElementById("btn-zones").onclick = openZonesModal;
     document.getElementById("btn-sound").onclick = () => { state.soundOn = !state.soundOn; saveState(); };
+    document.getElementById("btn-touch-toggle").onclick = () => {
+      document.getElementById("touch-controls").classList.toggle("force-show");
+    };
+    window.addEventListener("touchstart", () => {
+      document.getElementById("touch-controls").classList.add("force-show");
+    }, { once: true, passive: true });
 
     // ==================== PHYSICS & UPDATE ====================
     function rectsOverlap(a, b) {
