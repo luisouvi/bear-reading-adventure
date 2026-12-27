@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bear Reading Adventure · 13 Niveles</title>
+  <title>Bear Reading Rush 3D</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: rgba(15, 23, 42, 0.88);
-      --border: rgba(255, 255, 255, 0.16);
+      --bg: #050816;
+      --panel: rgba(9, 14, 32, 0.84);
+      --border: rgba(255, 255, 255, 0.18);
       --text: #f8fafc;
-      --muted: #94a3b8;
       --amber: #f59e0b;
       --emerald: #10b981;
-      --sky: #38bdf8;
       --rose: #f43f5e;
+      --sky: #38bdf8;
     }
 
     * {
@@ -32,20 +31,24 @@
       overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
-    #game-shell {
+    #shell {
       position: relative;
       width: 100%;
       min-height: 440px;
       height: 100dvh;
-      display: flex;
-      flex-direction: column;
       overflow: hidden;
     }
 
-    /* Top HUD */
+    #gl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD */
     #hud {
       position: absolute;
       top: 10px;
@@ -54,8 +57,8 @@
       z-index: 20;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 6px;
       pointer-events: none;
     }
@@ -68,387 +71,250 @@
       pointer-events: auto;
     }
 
-    .hud-pill {
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: var(--panel);
       backdrop-filter: blur(8px);
       border: 2px solid var(--border);
-      border-radius: 13px;
+      border-radius: 12px;
       padding: 5px 10px;
-      font-weight: 800;
+      font-weight: 900;
       font-size: 13px;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.4);
     }
 
-    .hud-btn {
+    .btn {
       cursor: pointer;
       color: var(--text);
       transition: transform 0.08s ease;
     }
 
-    .hud-btn:active {
-      transform: translateY(3px);
-    }
+    .btn:active { transform: translateY(3px); }
 
-    .zone-badge {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
+    .pill-level {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #0f172a;
-      border-color: rgba(255,255,255,0.35);
+      border-color: rgba(255,255,255,0.4);
     }
 
-    .save-btn {
+    .pill-save {
       background: linear-gradient(135deg, #10b981, #059669);
       color: #052e16;
-      border-color: rgba(255,255,255,0.35);
+      border-color: rgba(255,255,255,0.4);
     }
 
-    /* Toast Notification */
-    #toast {
+    /* Real-time Reading Prompt Banner (appears while running!) */
+    #reading-banner {
       position: absolute;
-      top: 62px;
+      top: 58px;
       left: 50%;
-      transform: translateX(-50%) translateY(-10px);
-      z-index: 50;
-      background: rgba(16, 185, 129, 0.95);
-      color: #052e16;
-      font-weight: 900;
-      font-size: 14px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      transform: translateX(-50%) scale(0.92);
+      z-index: 25;
+      width: min(92vw, 620px);
+      background: rgba(9, 14, 32, 0.92);
+      border: 3px solid #38bdf8;
+      border-radius: 18px;
+      padding: 10px 16px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 24px rgba(56, 189, 248, 0.35);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
 
-    #toast.show {
+    #reading-banner.active {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) scale(1);
     }
 
-    /* Canvas */
-    #game-canvas {
-      display: block;
+    #reading-tag {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #38bdf8;
+    }
+
+    #reading-text {
+      font-size: clamp(16px, 2.6vw, 22px);
+      font-weight: 900;
+      margin-top: 3px;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    #reading-bar-track {
       width: 100%;
-      height: 100%;
-      background: #1e293b;
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
     }
 
-    /* Controls Hint (Desktop) */
-    #controls-hint {
+    #reading-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8, #f59e0b, #f43f5e);
+    }
+
+    /* Level Progress & Speed */
+    #bottom-bar {
       position: absolute;
-      bottom: 12px;
+      bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 15;
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(9, 14, 32, 0.78);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 6px 14px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       color: #cbd5e1;
       pointer-events: none;
       white-space: nowrap;
+    }
+
+    /* Feedback flash */
+    #flash-msg {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 30;
+      font-size: clamp(22px, 4vw, 34px);
+      font-weight: 900;
+      text-shadow: 0 4px 14px rgba(0,0,0,0.8);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.25s ease;
+    }
+
+    #flash-msg.show {
+      opacity: 1;
+      transform: translate(-50%, -65%);
     }
 
     /* Touch Controls */
     #touch-controls {
       position: absolute;
       bottom: 16px;
-      left: 16px;
-      right: 16px;
-      z-index: 20;
+      left: 14px;
+      right: 14px;
+      z-index: 25;
       display: none;
       justify-content: space-between;
       align-items: flex-end;
       pointer-events: none;
     }
 
-    .touch-pad {
+    .t-pad {
       display: flex;
       gap: 10px;
       pointer-events: auto;
     }
 
-    .touch-btn {
+    .t-btn {
       width: 58px;
       height: 58px;
-      border-radius: 18px;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(6px);
+      border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      background: rgba(9, 14, 32, 0.75);
       color: #fff;
       font-size: 22px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 5px 0 rgba(0,0,0,0.4);
+      box-shadow: 0 5px 0 rgba(0,0,0,0.45);
       cursor: pointer;
     }
 
-    .touch-btn:active, .touch-btn.pressed {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 rgba(0,0,0,0.4);
-      background: rgba(245, 158, 11, 0.85);
-      color: #0f172a;
-    }
-
-    .touch-jump {
-      width: 70px;
-      height: 70px;
-      border-radius: 22px;
-      background: rgba(16, 185, 129, 0.82);
-      color: #052e16;
-      font-size: 24px;
-    }
+    .t-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.45); }
+    .t-jump { width: 68px; height: 68px; background: rgba(16,185,129,0.85); color: #052e16; }
 
     @media (hover: none) and (pointer: coarse) {
       #touch-controls { display: flex; }
-      #controls-hint { display: none; }
+      #bottom-bar { bottom: 92px; }
     }
+    #touch-controls.force-show { display: flex !important; }
 
-    #touch-controls.force-show {
-      display: flex !important;
-    }
-
-    /* Interactive Overlays */
-    .overlay-backdrop {
+    /* Overlays (Start, Game Over, Shop, Save, Victory) */
+    .overlay {
       position: absolute;
       inset: 0;
       z-index: 40;
-      background: rgba(2, 6, 23, 0.75);
-      backdrop-filter: blur(6px);
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
     }
 
-    .overlay-backdrop.active {
-      display: flex;
-      animation: fadeIn 0.18s ease-out;
-    }
+    .overlay.active { display: flex; }
 
-    .modal-card {
+    .card {
       width: 100%;
-      max-width: 640px;
+      max-width: 560px;
       max-height: 90dvh;
       overflow-y: auto;
-      background: #1e293b;
-      border: 3px solid rgba(255, 255, 255, 0.2);
+      background: #0f172a;
+      border: 3px solid rgba(255,255,255,0.2);
       border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 12px 0 rgba(0, 0, 0, 0.35), 0 24px 48px rgba(0, 0, 0, 0.6);
+      padding: 22px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+      text-align: center;
     }
 
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .modal-tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.2);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-    }
-
-    .modal-title {
-      margin: 4px 0 0;
-      font-size: 21px;
-      font-weight: 900;
-    }
-
-    .blox-btn {
+    .action-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      border: 2px solid rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.22);
       border-radius: 14px;
-      padding: 10px 16px;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-
-    .blox-btn:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
-    }
-
-    .btn-primary { background: #10b981; color: #052e16; }
-    .btn-amber { background: #f59e0b; color: #0f172a; }
-    .btn-sky { background: #38bdf8; color: #082f49; }
-    .btn-ghost { background: #334155; color: #f8fafc; }
-
-    /* Chunked reading inside bridge modal */
-    .chunk-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 9px;
-      margin: 16px 0;
-    }
-
-    .chunk-pill {
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 18px;
+      padding: 12px 20px;
       font-weight: 900;
-      border: 2px solid rgba(255,255,255,0.18);
-      background: #0f172a;
-      color: #cbd5e1;
-      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .chunk-pill.lit {
-      transform: scale(1.08);
-      background: #f59e0b;
-      color: #0f172a;
-      border-color: #fde68a;
-      box-shadow: 0 0 20px rgba(245, 158, 11, 0.55);
-    }
-
-    .chunk-pill.done {
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      border-color: #10b981;
-    }
-
-    /* Gate options */
-    .clue-box {
-      background: #0f172a;
-      border: 2px solid rgba(56, 189, 248, 0.35);
-      border-radius: 16px;
-      padding: 16px;
-      font-size: 18px;
-      font-weight: 800;
-      line-height: 1.45;
-      text-align: center;
-      margin: 10px 0 16px;
-    }
-
-    .options-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
-    }
-
-    .option-card {
-      background: #0f172a;
-      border: 2px solid rgba(255,255,255,0.18);
-      border-radius: 16px;
-      padding: 14px 10px;
-      color: #f8fafc;
-      font-weight: 800;
       font-size: 15px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
       cursor: pointer;
       box-shadow: 0 5px 0 rgba(0,0,0,0.35);
-      transition: transform 0.08s ease, border-color 0.15s ease;
+      transition: transform 0.08s ease;
     }
 
-    .option-card:hover { border-color: #38bdf8; }
-    .option-card:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
-    .option-card.wrong { border-color: #f43f5e; background: rgba(244, 63, 94, 0.18); }
-    .option-card.right { border-color: #10b981; background: rgba(16, 185, 129, 0.22); }
+    .action-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+    .b-green { background: #10b981; color: #052e16; }
+    .b-amber { background: #f59e0b; color: #0f172a; }
+    .b-sky { background: #38bdf8; color: #082f49; }
+    .b-rose { background: #f43f5e; color: #fff; }
+    .b-dark { background: #334155; color: #f8fafc; }
 
-    .feedback-banner {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 14px;
-      text-align: center;
-      display: none;
-    }
-
-    .feedback-banner.show { display: block; }
-    .feedback-banner.ok { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid #10b981; }
-    .feedback-banner.err { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid #f43f5e; }
-
-    /* Flash Chest & Timer */
-    .flash-word-box {
-      display: inline-block;
-      margin: 10px auto 14px;
-      padding: 12px 26px;
-      border-radius: 16px;
-      background: rgba(245, 158, 11, 0.2);
-      border: 3px solid #f59e0b;
-      font-size: 30px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      color: #fde68a;
-    }
-
-    .timer-track {
-      width: 100%;
-      height: 10px;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.15);
-      margin-bottom: 14px;
-    }
-
-    .timer-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #10b981, #f59e0b, #f43f5e);
-      transition: width 0.08s linear;
-    }
-
-    /* Shop & Save */
     .shop-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
-      margin-top: 12px;
+      margin: 14px 0;
+      text-align: center;
     }
 
-    .skin-card {
-      background: #0f172a;
-      border: 2px solid rgba(255,255,255,0.16);
-      border-radius: 16px;
+    .skin-item {
+      background: #1e293b;
+      border: 2px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       justify-content: space-between;
     }
 
-    .skin-card.equipped {
-      border-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.1);
-    }
-
-    .save-box {
-      background: #0f172a;
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 12px;
-    }
+    .skin-item.equipped { border-color: #f59e0b; background: rgba(245,158,11,0.12); }
 
     .code-input {
       width: 100%;
@@ -456,1633 +322,1055 @@
       color: #e2e8f0;
       border: 1px solid rgba(255,255,255,0.2);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 8px;
       font-family: monospace;
       font-size: 12px;
-      margin-top: 8px;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
+      margin: 8px 0;
     }
   </style>
 </head>
 <body>
-  <div id="game-shell">
-    <!-- Top HUD -->
+  <div id="shell">
     <div id="hud">
       <div class="hud-group">
-        <div class="hud-pill zone-badge" id="hud-zone">🌲 Nivel 1/13</div>
-        <div class="hud-pill" title="Monedas">🪙 <span id="hud-coins">0</span></div>
-        <div class="hud-pill" title="Racha de lectura">🔥 <span id="hud-streak">0</span></div>
+        <div class="pill pill-level" id="hud-level">🌲 Nivel 1/13</div>
+        <div class="pill" id="hud-lives">❤️❤️❤️</div>
+        <div class="pill">⚡ <span id="hud-score">0</span> <span id="hud-mult" style="color:#fbbf24;">x1</span></div>
+        <div class="pill">🪙 <span id="hud-coins">0</span></div>
       </div>
       <div class="hud-group">
-        <button class="hud-pill hud-btn save-btn" id="btn-save" title="Guardar partida">💾 Guardar</button>
-        <button class="hud-pill hud-btn" id="btn-zones" title="Elegir nivel">🗺️ Niveles</button>
-        <button class="hud-pill hud-btn" id="btn-shop" title="Tienda de trajes del Oso">🐻 Trajes</button>
-        <button class="hud-pill hud-btn" id="btn-touch-toggle" title="Botones en pantalla">🎮</button>
-        <button class="hud-pill hud-btn" id="btn-sound" title="Sonido">🔊</button>
+        <button class="pill btn pill-save" id="btn-save">💾 Guardar</button>
+        <button class="pill btn" id="btn-shop">🐻 Trajes</button>
+        <button class="pill btn" id="btn-touch">🎮</button>
+        <button class="pill btn" id="btn-sound">🔊</button>
       </div>
     </div>
 
-    <div id="toast">✅ Partida guardada</div>
-
-    <!-- 2D Game World Canvas -->
-    <canvas id="game-canvas"></canvas>
-
-    <!-- Desktop Controls Hint -->
-    <div id="controls-hint">
-      ⬅️ ➡️ / A D: Moverse &nbsp;·&nbsp; ⬆️ / Espacio: Saltar &nbsp;·&nbsp; Toca carteles, cofres y puertas para leer y avanzar
+    <div id="reading-banner">
+      <div id="reading-tag">📖 LEE RÁPIDO Y ELIGE EL CARRIL CORRECTO</div>
+      <div id="reading-text">...</div>
+      <div id="reading-bar-track"><div id="reading-bar-fill"></div></div>
     </div>
 
-    <!-- Mobile / Tablet Touch Controls -->
+    <div id="flash-msg"></div>
+
+    <canvas id="gl-canvas"></canvas>
+
+    <div id="bottom-bar">
+      <span>⬅️ ➡️ / A D: Carril</span>
+      <span>·</span>
+      <span>⬆️ / Espacio: Saltar</span>
+      <span>·</span>
+      <span id="hud-dist">Meta: 0%</span>
+      <span>·</span>
+      <span id="hud-best" style="color:#fbbf24;">Récord: 0</span>
+    </div>
+
     <div id="touch-controls">
-      <div class="touch-pad">
-        <button class="touch-btn" id="touch-left" aria-label="Izquierda">◀</button>
-        <button class="touch-btn" id="touch-right" aria-label="Derecha">▶</button>
+      <div class="t-pad">
+        <button class="t-btn" id="t-left">◀</button>
+        <button class="t-btn" id="t-right">▶</button>
       </div>
-      <div class="touch-pad">
-        <button class="touch-btn touch-jump" id="touch-jump" aria-label="Saltar">⬆</button>
+      <div class="t-pad">
+        <button class="t-btn t-jump" id="t-jump">⬆</button>
       </div>
     </div>
 
-    <!-- INTEGRATED READING & SAVE OVERLAY -->
-    <div class="overlay-backdrop" id="modal-overlay">
-      <div class="modal-card" id="modal-content"></div>
+    <div class="overlay active" id="overlay">
+      <div class="card" id="overlay-card"></div>
     </div>
   </div>
 
   <script>
-    // ==================== DATA & 13 PROGRESSIVE LEVELS ====================
+    // ==================== SKINS & 13 PROGRESSIVE 3D LEVELS ====================
     const SKINS = [
-      { id: "classic", name: "Oso Clásico", emoji: "🐻", price: 0, hat: null, color: "#92400e", belly: "#fde68a", desc: "El explorador original del bosque." },
-      { id: "ninja", name: "Oso Ninja", emoji: "🥷", price: 25, hat: "ninja", color: "#1e293b", belly: "#94a3b8", desc: "Cinta roja y salto sigiloso." },
-      { id: "astro", name: "Oso Astronauta", emoji: "🧑‍🚀", price: 50, hat: "astro", color: "#e2e8f0", belly: "#38bdf8", desc: "Casco espacial para las nubes." },
-      { id: "pirate", name: "Oso Pirata", emoji: "🏴‍☠️", price: 75, hat: "pirate", color: "#78350f", belly: "#fef3c7", desc: "Sombrero pirata busca-tesoros." },
-      { id: "robot", name: "Oso Bloxbot", emoji: "🤖", price: 100, hat: "robot", color: "#475569", belly: "#22d3ee", desc: "Visor láser de alta velocidad." },
-      { id: "king", name: "Oso Rey Dorado", emoji: "👑", price: 140, hat: "king", color: "#b45309", belly: "#fef08a", desc: "Corona real del campeón lector." }
+      { id: "classic", name: "Oso Clásico", emoji: "🐻", price: 0, body: [0.58, 0.27, 0.08], belly: [0.99, 0.9, 0.54], hat: null },
+      { id: "ninja", name: "Oso Ninja", emoji: "🥷", price: 30, body: [0.12, 0.16, 0.24], belly: [0.58, 0.64, 0.72], hat: [0.94, 0.27, 0.27] },
+      { id: "astro", name: "Oso Astro", emoji: "🧑‍🚀", price: 60, body: [0.88, 0.91, 0.95], belly: [0.22, 0.74, 0.97], hat: [0.22, 0.74, 0.97] },
+      { id: "pirate", name: "Oso Pirata", emoji: "🏴‍☠️", price: 90, body: [0.47, 0.21, 0.06], belly: [0.99, 0.95, 0.78], hat: [0.08, 0.08, 0.12] },
+      { id: "robot", name: "Oso Cyber", emoji: "🤖", price: 130, body: [0.28, 0.34, 0.42], belly: [0.13, 0.83, 0.93], hat: [0.13, 0.83, 0.93] },
+      { id: "king", name: "Oso Rey", emoji: "👑", price: 180, body: [0.71, 0.33, 0.04], belly: [0.99, 0.94, 0.54], hat: [0.98, 0.8, 0.08] }
     ];
 
-    // Helper to build progressive platforming levels with escalating reading speed & complexity
-    function buildLevel(cfg) {
-      const bridgeCount = cfg.bridge.chunks.length;
-      const startX = 480;
-      const bridgeStart = 530;
-      const bridgeStep = 132;
-      const afterBridgeX = bridgeStart + bridgeCount * bridgeStep + 40;
-      const midPlatformX = afterBridgeX + 640;
-      const endGroundX = midPlatformX + 250;
-      const worldWidth = endGroundX + 860;
-
-      const bridgePlatforms = cfg.bridge.chunks.map((chunk, i) => ({
-        x: bridgeStart + i * bridgeStep,
-        y: i % 2 === 0 ? 410 : 378,
-        w: 118,
-        h: 24,
-        label: chunk
-      }));
-
-      const platforms = [
-        { x: 0, y: 440, w: startX + 30, h: 160, type: "ground" },
-        { x: 210, y: 345, w: 120, h: 22, type: "wood" },
-        { x: 370, y: 290, w: 100, h: 22, type: "bounce" },
-        { x: afterBridgeX, y: 440, w: 590, h: 160, type: "ground" },
-        { x: afterBridgeX + 120, y: 340, w: 130, h: 22, type: "wood" },
-        { x: afterBridgeX + 615, y: 395, w: 110, h: 22, type: "moving", vx: cfg.movingSpeed, minX: afterBridgeX + 600, maxX: endGroundX - 130 },
-        { x: endGroundX, y: 440, w: 860, h: 160, type: "ground" },
-        { x: endGroundX + 120, y: 340, w: 120, h: 22, type: "bounce" },
-        { x: endGroundX + 270, y: 245, w: 150, h: 22, type: "wood" }
-      ];
-
-      const coins = [
-        { x: 250, y: 305 }, { x: 290, y: 305 },
-        { x: 420, y: 205 }, { x: 420, y: 165 },
-        { x: afterBridgeX + 165, y: 300 }, { x: afterBridgeX + 205, y: 300 },
-        { x: afterBridgeX + 680, y: 345 },
-        { x: endGroundX + 180, y: 225 },
-        { x: endGroundX + 325, y: 205 }, { x: endGroundX + 365, y: 205 }
-      ];
-
-      return {
-        id: cfg.id,
-        name: cfg.name,
-        badge: cfg.badge,
-        difficulty: cfg.difficulty,
-        paceMs: cfg.paceMs,
-        flashTimeSec: cfg.flashTimeSec,
-        skyTop: cfg.theme[0],
-        skyBottom: cfg.theme[1],
-        hillColor: cfg.theme[2],
-        groundColor: cfg.theme[3],
-        topGrass: cfg.theme[4],
-        hazardColor: cfg.theme[5],
-        worldWidth,
-        spawn: { x: 75, y: 360 },
-        platforms,
-        coins,
-        checkpoints: [
-          { x: afterBridgeX + 45, y: 440 },
-          { x: endGroundX + 45, y: 440 }
-        ],
-        bridges: [
-          {
-            id: `l${cfg.id}-b1`,
-            signX: startX - 20,
-            signY: 440,
-            title: cfg.bridge.title,
-            chunks: cfg.bridge.chunks,
-            paceMs: cfg.paceMs,
-            platforms: bridgePlatforms
-          }
-        ],
-        gates: [
-          {
-            id: `l${cfg.id}-g1`,
-            x: afterBridgeX + 420,
-            y: 440,
-            guardian: cfg.gate1.guardian,
-            clue: cfg.gate1.clue,
-            options: cfg.gate1.options
-          },
-          {
-            id: `l${cfg.id}-g2`,
-            x: endGroundX + 520,
-            y: 440,
-            guardian: cfg.gate2.guardian,
-            clue: cfg.gate2.clue,
-            options: cfg.gate2.options
-          }
-        ],
-        chests: [
-          {
-            id: `l${cfg.id}-c1`,
-            x: endGroundX + 345,
-            y: 245,
-            word: cfg.chest.word,
-            options: cfg.chest.options,
-            timeSec: cfg.flashTimeSec
-          }
-        ],
-        goal: { x: endGroundX + 740, y: 440, label: cfg.goalLabel }
-      };
-    }
-
-    const ZONES = [
-      buildLevel({
-        id: 0, name: "El Puente de Miel", badge: "🌲 Nivel 1/13", difficulty: "Fácil",
-        paceMs: 950, flashTimeSec: 8, movingSpeed: 1.5,
-        theme: ["#0ea5e9", "#bae6fd", "#15803d", "#166534", "#4ade80", "#0284c7"],
-        bridge: { title: "El Puente de Miel", chunks: ["El oso rojo", "salta muy alto", "por el puente", "de color azul."] },
-        gate1: {
-          guardian: "🐝 Abeja Guardiana",
-          clue: "El oso tiene mucha sed después de correr en el bosque. Necesita algo frío para beber.",
-          options: [
-            { label: "Botella de agua", emoji: "💧", correct: true },
-            { label: "Espada de fuego", emoji: "🗡️", correct: false },
-            { label: "Casco de hierro", emoji: "⛑️", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "🦉 Búho Sabio",
-          clue: "Para abrir el portal hacia la cueva, el oso debe usar la llave que brilla como el sol.",
-          options: [
-            { label: "Llave negra", emoji: "🗝️", correct: false },
-            { label: "Llave dorada", emoji: "🔑", correct: true },
-            { label: "Llave de hielo", emoji: "❄️", correct: false }
-          ]
-        },
-        chest: { word: "PUENTE", options: ["PUENTE", "FUENTE", "PUERTA", "DIENTE"] },
-        goalLabel: "Nivel 2 ➔"
-      }),
-      buildLevel({
-        id: 1, name: "La Cueva de Lava", badge: "🌋 Nivel 2/13", difficulty: "Fácil",
-        paceMs: 900, flashTimeSec: 7.5, movingSpeed: 1.7,
-        theme: ["#1e1b4b", "#4c1d95", "#312e81", "#334155", "#a855f7", "#ea580c"],
-        bridge: { title: "La Llave Secreta", chunks: ["Detrás del árbol", "hay una llave", "que abre", "el cofre dorado."] },
-        gate1: {
-          guardian: "🦇 Guardián de la Cueva",
-          clue: "La cueva está muy oscura y el oso no ve el camino. ¿Qué objeto le da luz?",
-          options: [
-            { label: "Manzana roja", emoji: "🍎", correct: false },
-            { label: "Linterna brillante", emoji: "🔦", correct: true },
-            { label: "Moneda de oro", emoji: "🪙", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "🤖 Gólem de Roca",
-          clue: "Un amigo oso está atrapado en una jaula. Hay que cortar la cuerda que cierra la puerta.",
-          options: [
-            { label: "Almohada suave", emoji: "🛏️", correct: false },
-            { label: "Tijeras afiladas", emoji: "✂️", correct: true },
-            { label: "Pelota de fútbol", emoji: "⚽", correct: false }
-          ]
-        },
-        chest: { word: "TESORO", options: ["TESORO", "TORERO", "TEATRO", "TERRENO"] },
-        goalLabel: "Nivel 3 ➔"
-      }),
-      buildLevel({
-        id: 2, name: "Torre de las Nubes", badge: "☁️ Nivel 3/13", difficulty: "Fácil+",
-        paceMs: 850, flashTimeSec: 7, movingSpeed: 1.8,
-        theme: ["#0284c7", "#e0f2fe", "#60a5fa", "#cbd5e1", "#f8fafc", "#bae6fd"],
-        bridge: { title: "Salto Espacial", chunks: ["Con su cohete,", "el oso vuela", "hasta la luna", "de queso."] },
-        gate1: {
-          guardian: "🚀 Capitán Nube",
-          clue: "El oso quiere llegar a la nube más alta del mapa. ¿Qué necesita para volar?",
-          options: [
-            { label: "Mochila cohete", emoji: "🚀", correct: true },
-            { label: "Silla de madera", emoji: "🪑", correct: false },
-            { label: "Zapato viejo", emoji: "👞", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "⛵ Marinero Celeste",
-          clue: "Hay un río muy ancho sin puente. El oso quiere cruzar por el agua sin mojarse.",
-          options: [
-            { label: "Barco pequeño", emoji: "⛵", correct: true },
-            { label: "Reloj de pared", emoji: "⏰", correct: false },
-            { label: "Libro grande", emoji: "📖", correct: false }
-          ]
-        },
-        chest: { word: "CAMPEÓN", options: ["CAMPEÓN", "CAMIÓN", "CANCIÓN", "CORAZÓN"] },
-        goalLabel: "Nivel 4 ➔"
-      }),
-      buildLevel({
-        id: 3, name: "Isla del Tesoro", badge: "🏖️ Nivel 4/13", difficulty: "Medio",
-        paceMs: 800, flashTimeSec: 6.5, movingSpeed: 1.9,
-        theme: ["#0369a1", "#fef08a", "#0d9488", "#ca8a04", "#fde047", "#0284c7"],
-        bridge: { title: "El Mapa Pirata", chunks: ["En la arena blanca,", "el oso pirata", "busca una cruz", "bajo la palmera", "del sur."] },
-        gate1: {
-          guardian: "🦜 Loro Vigía",
-          clue: "El barco perdió el rumbo entre las islas. ¿Qué instrumento señala siempre el norte?",
-          options: [
-            { label: "Brújula mágica", emoji: "🧭", correct: true },
-            { label: "Tambor de guerra", emoji: "🥁", correct: false },
-            { label: "Sombrero azul", emoji: "🧢", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "🦀 Cangrejo Guardián",
-          clue: "El cofre está enterrado bajo dos metros de arena húmeda. ¿Qué herramienta sirve para cavar rápido?",
-          options: [
-            { label: "Cuchara pequeña", emoji: "🥄", correct: false },
-            { label: "Pala resistente", emoji: "🪏", correct: true },
-            { label: "Peine de plástico", emoji: "🪮", correct: false }
-          ]
-        },
-        chest: { word: "BRÚJULA", options: ["BRÚJULA", "BURBUJA", "BRUJA", "BÚSQUEDA"] },
-        goalLabel: "Nivel 5 ➔"
-      }),
-      buildLevel({
-        id: 4, name: "Glaciar Brillante", badge: "❄️ Nivel 5/13", difficulty: "Medio",
-        paceMs: 750, flashTimeSec: 6, movingSpeed: 2.0,
-        theme: ["#1e3a8a", "#e0f2fe", "#38bdf8", "#475569", "#e0f2fe", "#0ea5e9"],
-        bridge: { title: "Camino de Hielo", chunks: ["Sobre el lago helado,", "camina despacio", "para no resbalar", "en el hielo azul", "del invierno."] },
-        gate1: {
-          guardian: "🐧 Pingüino Explorador",
-          clue: "Sopla un viento helado de montaña y el oso tiembla de frío. ¿Qué prenda le abriga mejor?",
-          options: [
-            { label: "Abrigo de lana", emoji: "🧥", correct: true },
-            { label: "Gafas de sol", emoji: "🕶️", correct: false },
-            { label: "Sandalias de playa", emoji: "🩴", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "⛄ Muñeco de Nieve",
-          clue: "Un bloque de hielo bloquea la salida de la cueva fría. ¿Qué usamos para derretirlo?",
-          options: [
-            { label: "Cubito de hielo", emoji: "🧊", correct: false },
-            { label: "Antorcha de fuego", emoji: "🔥", correct: true },
-            { label: "Hoja de papel", emoji: "📄", correct: false }
-          ]
-        },
-        chest: { word: "GLACIAR", options: ["GLACIAR", "GRACIAS", "GRACIOSO", "GRANIZO"] },
-        goalLabel: "Nivel 6 ➔"
-      }),
-      buildLevel({
-        id: 5, name: "Templo de Arena", badge: "🏜️ Nivel 6/13", difficulty: "Medio+",
-        paceMs: 700, flashTimeSec: 5.5, movingSpeed: 2.1,
-        theme: ["#9a3412", "#fed7aa", "#c2410c", "#78350f", "#f59e0b", "#b45309"],
-        bridge: { title: "El Acertijo Antiguo", chunks: ["Las piedras doradas", "guardan secretos", "que solo lee", "quien mira atento", "cada palabra."] },
-        gate1: {
-          guardian: "🐫 Camello del Desierto",
-          clue: "La puerta tiene tres botones: uno con una estrella, otro con una luna y otro con el astro que sale de día.",
-          options: [
-            { label: "Botón de Estrella", emoji: "⭐", correct: false },
-            { label: "Botón del Sol", emoji: "☀️", correct: true },
-            { label: "Botón de Luna", emoji: "🌙", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "🦂 Escorpión Dorado",
-          clue: "El oso encontró un mensaje escrito con letras diminutas en la pared. ¿Qué objeto agranda las letras?",
-          options: [
-            { label: "Lupa de cristal", emoji: "🔍", correct: true },
-            { label: "Silbato de metal", emoji: "🪈", correct: false },
-            { label: "Escoba vieja", emoji: "🧹", correct: false }
-          ]
-        },
-        chest: { word: "PIRÁMIDE", options: ["PIRÁMIDE", "PINTURA", "PIZARRA", "PIÑATA"] },
-        goalLabel: "Nivel 7 ➔"
-      }),
-      buildLevel({
-        id: 6, name: "Bosque Encantado", badge: "🍄 Nivel 7/13", difficulty: "Reto",
-        paceMs: 650, flashTimeSec: 5.2, movingSpeed: 2.2,
-        theme: ["#14532d", "#86efac", "#166534", "#3f2e26", "#22c55e", "#7e22ce"],
-        bridge: { title: "Setas Luminosas", chunks: ["Cuando cae la noche,", "las setas violetas", "iluminan el sendero", "entre árboles gigantes", "del bosque mágico", "sin hacer ruido."] },
-        gate1: {
-          guardian: "🦊 Zorro Astuto",
-          clue: "El zorro dice: 'No tengo alas, pero vuelo si me sopla el viento. Tengo cola de hilo y colores'. ¿Qué es?",
-          options: [
-            { label: "Una cometa", emoji: "🪁", correct: true },
-            { label: "Un tren rápido", emoji: "🚆", correct: false },
-            { label: "Una tortuga", emoji: "🐢", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "🧙‍♂️ Mago del Roble",
-          clue: "La poción mágica necesita una fruta amarilla muy ácida que hace cerrar los ojos al probarla.",
-          options: [
-            { label: "Sandía dulce", emoji: "🍉", correct: false },
-            { label: "Limón ácido", emoji: "🍋", correct: true },
-            { label: "Plátano maduro", emoji: "🍌", correct: false }
-          ]
-        },
-        chest: { word: "HECHIZO", options: ["HECHIZO", "HELICÓPTERO", "HERMOSO", "HIERBA"] },
-        goalLabel: "Nivel 8 ➔"
-      }),
-      buildLevel({
-        id: 7, name: "Barco Fantasma", badge: "🏴‍☠️ Nivel 8/13", difficulty: "Reto",
-        paceMs: 600, flashTimeSec: 4.8, movingSpeed: 2.3,
-        theme: ["#0f172a", "#334155", "#1e293b", "#451a03", "#94a3b8", "#0369a1"],
-        bridge: { title: "Tablas del Galeón", chunks: ["El viento fuerte", "mueve las velas", "del viejo galeón", "que cruza las olas", "bajo la tormenta", "de medianoche."] },
-        gate1: {
-          guardian: "👻 Capitán Espectro",
-          clue: "Para que el barco no se mueva mientras bajamos a tierra, debemos lanzar al mar un objeto pesado de hierro.",
-          options: [
-            { label: "Ancla pesada", emoji: "⚓", correct: true },
-            { label: "Pluma ligera", emoji: "🪶", correct: false },
-            { label: "Globo de aire", emoji: "🎈", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "🐙 Pulpo Gigante",
-          clue: "El pulpo solo deja pasar si eliges el animal marino que tiene ocho tentáculos y vive en el fondo.",
-          options: [
-            { label: "Águila real", emoji: "🦅", correct: false },
-            { label: "Pulpo morado", emoji: "🐙", correct: true },
-            { label: "Caballo veloz", emoji: "🐎", correct: false }
-          ]
-        },
-        chest: { word: "TORMENTA", options: ["TORMENTA", "TORTUGA", "TORNILLO", "TORREÓN"] },
-        goalLabel: "Nivel 9 ➔"
-      }),
-      buildLevel({
-        id: 8, name: "Valle Jurásico", badge: "🦖 Nivel 9/13", difficulty: "Reto+",
-        paceMs: 560, flashTimeSec: 4.5, movingSpeed: 2.4,
-        theme: ["#365314", "#d9f99d", "#4d7c0f", "#57534e", "#84cc16", "#dc2626"],
-        bridge: { title: "Huellas Gigantes", chunks: ["Entre helechos altos", "se oyen pasos", "de un dinosaurio", "que busca hojas", "en la copa verde", "de la selva."] },
-        gate1: {
-          guardian: "🦕 Diplodocus Amigo",
-          clue: "Este dinosaurio tiene un cuello larguísimo y NO come carne; solo se alimenta de plantas y hojas.",
-          options: [
-            { label: "Ramo de hojas", emoji: "🌿", correct: true },
-            { label: "Filete asado", emoji: "🥩", correct: false },
-            { label: "Hueso gigante", emoji: "🦴", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "🌋 Guardián Prehistórico",
-          clue: "El volcán va a lanzar humo y ceniza. ¿Qué señal avisa del peligro con un sonido fuerte?",
-          options: [
-            { label: "Almohada blanda", emoji: "🛏️", correct: false },
-            { label: "Campana de alarma", emoji: "🔔", correct: true },
-            { label: "Lápiz de madera", emoji: "✏️", correct: false }
-          ]
-        },
-        chest: { word: "DINOSAURIO", options: ["DINOSAURIO", "DICCIONARIO", "DOMINÓ", "DESIERTO"] },
-        goalLabel: "Nivel 10 ➔"
-      }),
-      buildLevel({
-        id: 9, name: "Estación Espacial", badge: "🚀 Nivel 10/13", difficulty: "Experto",
-        paceMs: 520, flashTimeSec: 4.2, movingSpeed: 2.5,
-        theme: ["#020617", "#1e1b4b", "#312e81", "#334155", "#38bdf8", "#0f172a"],
-        bridge: { title: "Órbita Lunar", chunks: ["Sin gravedad alguna,", "el oso astronauta", "flota en silencio", "entre mil estrellas", "mirando la Tierra", "girar despacio."] },
-        gate1: {
-          guardian: "👽 Piloto Galáctico",
-          clue: "La nave espacial necesita ver los planetas lejanos que brillan en el espacio profundo. ¿Qué aparato usamos?",
-          options: [
-            { label: "Telescopio", emoji: "🔭", correct: true },
-            { label: "Microondas", emoji: "📻", correct: false },
-            { label: "Paraguas", emoji: "☂️", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "🛰️ Satélite Central",
-          clue: "Para reparar el panel solar de la nave, el astronauta necesita apretar una tuerca metálica.",
-          options: [
-            { label: "Llave inglesa", emoji: "🔧", correct: true },
-            { label: "Pincel de arte", emoji: "🖌️", correct: false },
-            { label: "Tenedor de mesa", emoji: "🍴", correct: false }
-          ]
-        },
-        chest: { word: "ASTRONAUTA", options: ["ASTRONAUTA", "ASTRONOMÍA", "AUTOBÚS", "AUTOMÓVIL"] },
-        goalLabel: "Nivel 11 ➔"
-      }),
-      buildLevel({
-        id: 10, name: "Ciudad CyberBlox", badge: "🤖 Nivel 11/13", difficulty: "Experto",
-        paceMs: 480, flashTimeSec: 4.0, movingSpeed: 2.6,
-        theme: ["#0f172a", "#083344", "#155e75", "#1e293b", "#22d3ee", "#be123c"],
-        bridge: { title: "Red de Neón", chunks: ["Los cables de luz", "envían mensajes", "a toda velocidad", "por cada torre", "de la gran ciudad", "llena de robots", "inteligentes."] },
-        gate1: {
-          guardian: "🤖 Centinela Cyber",
-          clue: "El sistema del robot se quedó sin energía eléctrica. ¿Qué pieza portátil lo vuelve a encender?",
-          options: [
-            { label: "Batería cargada", emoji: "🔋", correct: true },
-            { label: "Zanahoria fresca", emoji: "🥕", correct: false },
-            { label: "Silla plegable", emoji: "🪑", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "💻 Núcleo Digital",
-          clue: "Un virus bloqueó la pantalla. Hay que escribir la clave en el dispositivo lleno de teclas.",
-          options: [
-            { label: "Teclado", emoji: "⌨️", correct: true },
-            { label: "Tijeras", emoji: "✂️", correct: false },
-            { label: "Maleta", emoji: "🧳", correct: false }
-          ]
-        },
-        chest: { word: "VELOCIDAD", options: ["VELOCIDAD", "VERDADERO", "VENTILADOR", "VECINDARIO"] },
-        goalLabel: "Nivel 12 ➔"
-      }),
-      buildLevel({
-        id: 11, name: "Volcán del Dragón", badge: "🐉 Nivel 12/13", difficulty: "Maestro",
-        paceMs: 450, flashTimeSec: 3.8, movingSpeed: 2.7,
-        theme: ["#450a0a", "#991b1b", "#7f1d1d", "#292524", "#f97316", "#ef4444"],
-        bridge: { title: "Alas de Fuego", chunks: ["El dragón rojo", "bate sus alas", "sobre las rocas", "ardientes del cráter", "sin quemarse nunca", "porque su piel", "es mágica."] },
-        gate1: {
-          guardian: "🐉 Dragón Guardián",
-          clue: "El dragón lanza una chispa hacia el oso. ¿Qué objeto metálico protege el cuerpo como un muro?",
-          options: [
-            { label: "Escudo fuerte", emoji: "🛡️", correct: true },
-            { label: "Libro de cuentos", emoji: "📕", correct: false },
-            { label: "Taza de té", emoji: "☕", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "🔥 Espíritu del Cráter",
-          clue: "Si empieza un pequeño fuego en la madera del puente, ¿qué objeto rojo lo apaga al instante?",
-          options: [
-            { label: "Extintor", emoji: "🧯", correct: true },
-            { label: "Regalo", emoji: "🎁", correct: false },
-            { label: "Trompeta", emoji: "🎺", correct: false }
-          ]
-        },
-        chest: { word: "RELÁMPAGO", options: ["RELÁMPAGO", "RELÁMBAGO", "RELOJERO", "RESBALOSO"] },
-        goalLabel: "Nivel 13 ➔"
-      }),
-      buildLevel({
-        id: 12, name: "Castillo Supremo", badge: "👑 Nivel 13/13", difficulty: "Leyenda",
-        paceMs: 420, flashTimeSec: 3.5, movingSpeed: 2.8,
-        theme: ["#3b0764", "#7e22ce", "#581c87", "#334155", "#facc15", "#a855f7"],
-        bridge: { title: "La Prueba Final", chunks: ["Quien lee rápido", "y comprende bien", "cada frase larga", "cruza el castillo", "y gana la copa", "de gran campeón", "para siempre."] },
-        gate1: {
-          guardian: "🦁 León del Trono",
-          clue: "Acertijo final: 'Tengo hojas, pero no soy un árbol. Tengo lomo, pero no soy animal. En mí viven mil historias'.",
-          options: [
-            { label: "Un libro", emoji: "📖", correct: true },
-            { label: "Un zapato", emoji: "👞", correct: false },
-            { label: "Una nube", emoji: "☁️", correct: false }
-          ]
-        },
-        gate2: {
-          guardian: "👑 Rey de la Lectura",
-          clue: "Última pregunta: Si el oso lee 2 páginas cada minuto durante 5 minutos, ¿cuántas páginas habrá leído?",
-          options: [
-            { label: "7 páginas", emoji: "7️⃣", correct: false },
-            { label: "10 páginas", emoji: "🔟", correct: true },
-            { label: "3 páginas", emoji: "3️⃣", correct: false }
-          ]
-        },
-        chest: { word: "EXTRAORDINARIO", options: ["EXTRAORDINARIO", "EXTRATERRESTRE", "ENTRETENIDO", "ESPECTACULAR"] },
-        goalLabel: "🏆 ¡Victoria Final!"
-      })
+    const LEVELS = [
+      {
+        name: "Bosque de Miel", speed: 15.5, length: 260,
+        sky: [0.06, 0.52, 0.88], track: [0.11, 0.45, 0.22], trim: [0.29, 0.87, 0.5],
+        prompts: [
+          { q: "Para apagar el fuego necesitas...", opts: ["AGUA", "LAVA", "ROCA"], ans: 0 },
+          { q: "El animal que da miel es la...", opts: ["RANA", "ABEJA", "NUBE"], ans: 1 },
+          { q: "Toca la palabra exacta: PUENTE", opts: ["FUENTE", "PUENTE", "DIENTE"], ans: 1 }
+        ]
+      },
+      {
+        name: "Cueva de Lava", speed: 17.0, length: 280,
+        sky: [0.15, 0.06, 0.28], track: [0.22, 0.24, 0.32], trim: [0.96, 0.45, 0.09],
+        prompts: [
+          { q: "En una cueva oscura usas una...", opts: ["MANZANA", "LINTERNA", "SILLA"], ans: 1 },
+          { q: "Para cortar una cuerda usas...", opts: ["TIJERAS", "ALMOHADA", "PELOTA"], ans: 0 },
+          { q: "Toca la palabra exacta: TESORO", opts: ["TORERO", "TEATRO", "TESORO"], ans: 2 }
+        ]
+      },
+      {
+        name: "Torre de Nubes", speed: 18.5, length: 300,
+        sky: [0.12, 0.62, 0.95], track: [0.78, 0.84, 0.92], trim: [0.38, 0.74, 0.98],
+        prompts: [
+          { q: "Para volar hasta la luna usas un...", opts: ["COHETE", "ZAPATO", "RELOJ"], ans: 0 },
+          { q: "Para cruzar un río sin puente...", opts: ["LIBRO", "BARCO", "MESA"], ans: 1 },
+          { q: "Toca la palabra exacta: CAMPEÓN", opts: ["CAMIÓN", "CANCIÓN", "CAMPEÓN"], ans: 2 }
+        ]
+      },
+      {
+        name: "Isla Pirata", speed: 20.0, length: 320,
+        sky: [0.02, 0.45, 0.68], track: [0.76, 0.56, 0.14], trim: [0.98, 0.88, 0.28],
+        prompts: [
+          { q: "¿Qué señala siempre el Norte?", opts: ["BRÚJULA", "TAMBOR", "GORRA"], ans: 0 },
+          { q: "Para cavar en la arena usas una...", opts: ["CUCHARA", "PALA", "PEINE"], ans: 1 },
+          { q: "Palabra exacta: PIRATA", opts: ["PIÑATA", "PIRATA", "PIRAÑA"], ans: 1 }
+        ]
+      },
+      {
+        name: "Glaciar Helado", speed: 21.5, length: 330,
+        sky: [0.08, 0.22, 0.54], track: [0.32, 0.48, 0.64], trim: [0.85, 0.96, 1.0],
+        prompts: [
+          { q: "Cuando hace mucho frío te pones...", opts: ["ABRIGO", "GAFAS", "CHANCLAS"], ans: 0 },
+          { q: "Para derretir hielo usas...", opts: ["HIELO", "FUEGO", "PAPEL"], ans: 1 },
+          { q: "Palabra exacta: GLACIAR", opts: ["GRACIAS", "GLACIAR", "GRANIZO"], ans: 1 }
+        ]
+      },
+      {
+        name: "Templo de Arena", speed: 23.0, length: 340,
+        sky: [0.58, 0.22, 0.06], track: [0.48, 0.26, 0.10], trim: [0.96, 0.62, 0.04],
+        prompts: [
+          { q: "El astro que sale de día es el...", opts: ["ESTRELLA", "LUNA", "SOL"], ans: 2 },
+          { q: "Para ver letras muy pequeñas usas...", opts: ["LUPA", "ESCOBA", "SILBATO"], ans: 0 },
+          { q: "Palabra exacta: PIRÁMIDE", opts: ["PINTURA", "PIRÁMIDE", "PIZARRA"], ans: 1 }
+        ]
+      },
+      {
+        name: "Bosque Encantado", speed: 24.5, length: 360,
+        sky: [0.06, 0.30, 0.18], track: [0.24, 0.18, 0.14], trim: [0.65, 0.33, 0.96],
+        prompts: [
+          { q: "Vuelo con el viento y tengo hilo:", opts: ["COMETA", "TREN", "TORTUGA"], ans: 0 },
+          { q: "Fruta amarilla muy ácida:", opts: ["SANDÍA", "PLÁTANO", "LIMÓN"], ans: 2 },
+          { q: "Palabra exacta: HECHIZO", opts: ["HERMOSO", "HECHIZO", "HIERBA"], ans: 1 }
+        ]
+      },
+      {
+        name: "Barco Fantasma", speed: 26.0, length: 370,
+        sky: [0.04, 0.07, 0.16], track: [0.22, 0.12, 0.06], trim: [0.58, 0.64, 0.72],
+        prompts: [
+          { q: "Frena el barco en el fondo del mar:", opts: ["ANCLA", "PLUMA", "GLOBO"], ans: 0 },
+          { q: "Animal marino con 8 tentáculos:", opts: ["ÁGUILA", "CABALLO", "PULPO"], ans: 2 },
+          { q: "Palabra exacta: TORMENTA", opts: ["TORTUGA", "TORMENTA", "TORNILLO"], ans: 1 }
+        ]
+      },
+      {
+        name: "Valle Jurásico", speed: 27.5, length: 380,
+        sky: [0.20, 0.33, 0.08], track: [0.34, 0.32, 0.28], trim: [0.52, 0.80, 0.08],
+        prompts: [
+          { q: "El Diplodocus solo come...", opts: ["HOJAS", "FILETES", "HUESOS"], ans: 0 },
+          { q: "Avisa de un peligro con sonido fuerte:", opts: ["ALMOHADA", "LÁPIZ", "ALARMA"], ans: 2 },
+          { q: "Palabra exacta: DINOSAURIO", opts: ["DICCIONARIO", "DINOSAURIO", "DESIERTO"], ans: 1 }
+        ]
+      },
+      {
+        name: "Estación Espacial", speed: 29.0, length: 390,
+        sky: [0.01, 0.02, 0.08], track: [0.18, 0.22, 0.30], trim: [0.22, 0.74, 0.97],
+        prompts: [
+          { q: "Para observar planetas lejanos:", opts: ["TELESCOPIO", "PARAGUAS", "RADIO"], ans: 0 },
+          { q: "Para apretar una tuerca metálica:", opts: ["PINCEL", "TENEDOR", "LLAVE"], ans: 2 },
+          { q: "Palabra exacta: ASTRONAUTA", opts: ["ASTRONOMÍA", "ASTRONAUTA", "AUTOMÓVIL"], ans: 1 }
+        ]
+      },
+      {
+        name: "Ciudad CyberBlox", speed: 30.5, length: 400,
+        sky: [0.04, 0.05, 0.14], track: [0.10, 0.14, 0.22], trim: [0.13, 0.83, 0.93],
+        prompts: [
+          { q: "Da energía eléctrica portátil:", opts: ["BATERÍA", "ZANAHORIA", "SILLA"], ans: 0 },
+          { q: "Para escribir en un ordenador:", opts: ["MALETA", "TECLADO", "TIJERA"], ans: 1 },
+          { q: "Palabra exacta: VELOCIDAD", opts: ["VERDADERO", "VENTILADOR", "VELOCIDAD"], ans: 2 }
+        ]
+      },
+      {
+        name: "Volcán del Dragón", speed: 32.0, length: 410,
+        sky: [0.28, 0.03, 0.03], track: [0.18, 0.14, 0.14], trim: [0.98, 0.45, 0.09],
+        prompts: [
+          { q: "Protege tu cuerpo de un golpe:", opts: ["ESCUDO", "CUENTO", "TAZA"], ans: 0 },
+          { q: "Apaga un fuego al instante:", opts: ["REGALO", "EXTINTOR", "FLAUTA"], ans: 1 },
+          { q: "Palabra exacta: RELÁMPAGO", opts: ["RELÁMBAGO", "RELÁMPAGO", "RELOJERO"], ans: 1 }
+        ]
+      },
+      {
+        name: "Castillo Supremo", speed: 34.0, length: 440,
+        sky: [0.22, 0.04, 0.38], track: [0.20, 0.22, 0.32], trim: [0.98, 0.80, 0.08],
+        prompts: [
+          { q: "Tengo hojas sin ser árbol y lomo sin ser animal:", opts: ["LIBRO", "ZAPATO", "NUBE"], ans: 0 },
+          { q: "Si lees 2 páginas por minuto en 5 minutos:", opts: ["7 PÁGS", "10 PÁGS", "3 PÁGS"], ans: 1 },
+          { q: "Palabra exacta: EXTRAORDINARIO", opts: ["EXTRATERRESTRE", "EXTRAORDINARIO", "ESPECTACULAR"], ans: 1 }
+        ]
+      }
     ];
 
-    // ==================== PERSISTENT SAVE SYSTEM ====================
-    const STORAGE_KEY = "bear_adventure_save_v3";
-    const DEFAULT_STATE = {
+    // ==================== SAVE STATE ====================
+    const SAVE_KEY = "bear_rush_3d_save_v1";
+    const DEFAULT_SAVE = {
+      highScore: 0,
       coins: 0,
-      streak: 0,
-      soundOn: true,
+      bestLevel: 0,
       unlockedSkins: ["classic"],
       equippedSkin: "classic",
-      unlockedZones: [0],
-      completedZones: [],
-      savedZoneIdx: 0,
-      savedCheckpoint: null,
-      lastSavedAt: null
+      soundOn: true
     };
 
-    let state = (() => {
+    let save = (() => {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("bear_adventure_v2");
-        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : { ...DEFAULT_STATE };
+        const raw = localStorage.getItem(SAVE_KEY);
+        return raw ? { ...DEFAULT_SAVE, ...JSON.parse(raw) } : { ...DEFAULT_SAVE };
       } catch {
-        return { ...DEFAULT_STATE };
+        return { ...DEFAULT_SAVE };
       }
     })();
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(t._tid);
-      t._tid = setTimeout(() => t.classList.remove("show"), 2000);
-    }
-
-    function saveState(notify = false) {
-      state.savedZoneIdx = currentZoneIdx;
-      state.savedCheckpoint = { x: player.respawnX, y: player.respawnY };
-      state.lastSavedAt = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
       updateHUD();
-      if (notify) showToast("💾 ¡Partida guardada! (" + state.lastSavedAt + ")");
     }
 
     // ==================== AUDIO ====================
     let audioCtx = null;
-    function playTone(freq, dur = 0.1, type = "triangle", delay = 0, vol = 0.14) {
-      if (!state.soundOn) return;
+    function tone(freq, dur = 0.09, type = "triangle", delay = 0, vol = 0.14) {
+      if (!save.soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        const start = audioCtx.currentTime + delay;
-        gain.gain.setValueAtTime(vol, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + dur);
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        const t = audioCtx.currentTime + delay;
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + dur);
       } catch {}
     }
 
     const sfx = {
-      jump: () => { playTone(320, 0.08, "sine", 0, 0.12); playTone(520, 0.1, "sine", 0.05, 0.1); },
-      bounce: () => { playTone(440, 0.08, "triangle", 0); playTone(880, 0.16, "triangle", 0.06); },
-      coin: () => { playTone(987, 0.07, "triangle", 0); playTone(1318, 0.15, "triangle", 0.06); },
-      unlock: () => { playTone(523, 0.09); playTone(659, 0.09, "triangle", 0.08); playTone(784, 0.18, "triangle", 0.16); },
-      err: () => { playTone(220, 0.16, "sawtooth", 0, 0.1); },
-      win: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.16, "triangle", i * 0.1)); }
+      jump: () => { tone(320, 0.07, "sine", 0, 0.12); tone(540, 0.09, "sine", 0.04, 0.1); },
+      coin: () => { tone(987, 0.06); tone(1318, 0.12, "triangle", 0.05); },
+      good: () => { tone(523, 0.08); tone(659, 0.08, "triangle", 0.07); tone(880, 0.14, "triangle", 0.14); },
+      hit: () => { tone(160, 0.18, "sawtooth", 0, 0.16); tone(110, 0.22, "sawtooth", 0.08, 0.14); },
+      over: () => { [330, 262, 196, 130].forEach((f, i) => tone(f, 0.18, "sawtooth", i * 0.12, 0.12)); },
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, "triangle", i * 0.1)); }
     };
 
-    function speakSpanish(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "es-ES";
-      u.rate = 0.95;
-      window.speechSynthesis.speak(u);
-    }
+    // ==================== WEBGL 3D ENGINE ====================
+    const canvas = document.getElementById("gl-canvas");
+    const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
 
-    // ==================== GAME ENGINE ====================
-    const canvas = document.getElementById("game-canvas");
-    const ctx = canvas.getContext("2d");
-
-    let viewW = 960;
-    let viewH = 540;
-    function resizeCanvas() {
+    function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      viewW = window.innerWidth;
-      viewH = Math.max(window.innerHeight, 440);
-      canvas.width = Math.floor(viewW * dpr);
-      canvas.height = Math.floor(viewH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = window.innerWidth;
+      const h = Math.max(window.innerHeight, 440);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
     }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
+    window.addEventListener("resize", resize);
+    resize();
 
-    const keys = { left: false, right: false, jump: false };
-    let jumpBuffered = 0;
-
-    window.addEventListener("keydown", (e) => {
-      if (modalOpen) return;
-      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
-      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
-      if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
-        if (!keys.jump) jumpBuffered = 8;
-        keys.jump = true;
-        e.preventDefault();
+    const VS = `
+      attribute vec3 aPos;
+      attribute vec3 aNorm;
+      attribute vec2 aUv;
+      uniform mat4 uMVP;
+      uniform mat4 uModel;
+      varying vec3 vNorm;
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = uModel * vec4(aPos, 1.0);
+        vWorldPos = wp.xyz;
+        vNorm = mat3(uModel) * aNorm;
+        vUv = aUv;
+        gl_Position = uMVP * vec4(aPos, 1.0);
       }
-    });
+    `;
 
-    window.addEventListener("keyup", (e) => {
-      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
-      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
-      if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") keys.jump = false;
-    });
+    const FS = `
+      precision mediump float;
+      varying vec3 vNorm;
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      uniform vec3 uColor;
+      uniform vec3 uFogColor;
+      uniform float uUseTex;
+      uniform sampler2D uTex;
+      uniform float uEmissive;
+      void main() {
+        vec3 n = normalize(vNorm);
+        vec3 lightDir = normalize(vec3(0.4, 0.85, 0.55));
+        float diff = max(dot(n, lightDir), 0.0);
+        float light = 0.42 + 0.58 * diff + uEmissive;
+        vec3 base = uColor;
+        if (uUseTex > 0.5) {
+          base = texture2D(uTex, vUv).rgb;
+        }
+        vec3 col = base * light;
+        float dist = length(vWorldPos - vec3(0.0, 2.0, 6.0));
+        float fog = clamp((dist - 22.0) / 68.0, 0.0, 1.0);
+        col = mix(col, uFogColor, fog);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
 
-    function bindTouch(id, keyName, isJump = false) {
-      const el = document.getElementById(id);
-      const start = (e) => {
-        e.preventDefault();
-        el.classList.add("pressed");
-        keys[keyName] = true;
-        if (isJump) jumpBuffered = 8;
-      };
-      const end = (e) => {
-        e.preventDefault();
-        el.classList.remove("pressed");
-        keys[keyName] = false;
-      };
-      el.addEventListener("touchstart", start, { passive: false });
-      el.addEventListener("touchend", end, { passive: false });
-      el.addEventListener("touchcancel", end, { passive: false });
-      el.addEventListener("mousedown", start);
-      el.addEventListener("mouseup", end);
-      el.addEventListener("mouseleave", end);
+    function compileShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
     }
-    bindTouch("touch-left", "left");
-    bindTouch("touch-right", "right");
-    bindTouch("touch-jump", "jump", true);
 
-    let currentZoneIdx = Math.min(state.savedZoneIdx || 0, ZONES.length - 1);
-    let zoneRuntime = null;
-    let modalOpen = false;
-    let particles = [];
-    let floatingTexts = [];
-    let cameraX = 0;
-    let tick = 0;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    gl.enable(gl.DEPTH_TEST);
 
-    const player = {
-      x: 75, y: 360, w: 38, h: 44,
-      vx: 0, vy: 0, onGround: false, coyote: 0,
-      facing: 1, respawnX: 75, respawnY: 360, boostTimer: 0, walkAnim: 0
-    };
+    // Unit cube geometry (pos + normal + uv)
+    const cubeVerts = new Float32Array([
+      // Front
+      -0.5,-0.5, 0.5,  0,0,1,  0,1,   0.5,-0.5, 0.5,  0,0,1,  1,1,   0.5, 0.5, 0.5,  0,0,1,  1,0,
+      -0.5,-0.5, 0.5,  0,0,1,  0,1,   0.5, 0.5, 0.5,  0,0,1,  1,0,  -0.5, 0.5, 0.5,  0,0,1,  0,0,
+      // Back
+       0.5,-0.5,-0.5,  0,0,-1, 0,1,  -0.5,-0.5,-0.5,  0,0,-1, 1,1,  -0.5, 0.5,-0.5,  0,0,-1, 1,0,
+       0.5,-0.5,-0.5,  0,0,-1, 0,1,  -0.5, 0.5,-0.5,  0,0,-1, 1,0,   0.5, 0.5,-0.5,  0,0,-1, 0,0,
+      // Top
+      -0.5, 0.5, 0.5,  0,1,0,  0,1,   0.5, 0.5, 0.5,  0,1,0,  1,1,   0.5, 0.5,-0.5,  0,1,0,  1,0,
+      -0.5, 0.5, 0.5,  0,1,0,  0,1,   0.5, 0.5,-0.5,  0,1,0,  1,0,  -0.5, 0.5,-0.5,  0,1,0,  0,0,
+      // Bottom
+      -0.5,-0.5,-0.5,  0,-1,0, 0,1,   0.5,-0.5,-0.5,  0,-1,0, 1,1,   0.5,-0.5, 0.5,  0,-1,0, 1,0,
+      -0.5,-0.5,-0.5,  0,-1,0, 0,1,   0.5,-0.5, 0.5,  0,-1,0, 1,0,  -0.5,-0.5, 0.5,  0,-1,0, 0,0,
+      // Right
+       0.5,-0.5, 0.5,  1,0,0,  0,1,   0.5,-0.5,-0.5,  1,0,0,  1,1,   0.5, 0.5,-0.5,  1,0,0,  1,0,
+       0.5,-0.5, 0.5,  1,0,0,  0,1,   0.5, 0.5,-0.5,  1,0,0,  1,0,   0.5, 0.5, 0.5,  1,0,0,  0,0,
+      // Left
+      -0.5,-0.5,-0.5, -1,0,0,  0,1,  -0.5,-0.5, 0.5, -1,0,0,  1,1,  -0.5, 0.5, 0.5, -1,0,0,  1,0,
+      -0.5,-0.5,-0.5, -1,0,0,  0,1,  -0.5, 0.5, 0.5, -1,0,0,  1,0,  -0.5, 0.5,-0.5, -1,0,0,  0,0
+    ]);
 
-    function loadZone(idx, useSavedCheckpoint = false) {
-      currentZoneIdx = idx;
-      if (!state.unlockedZones.includes(idx)) {
-        state.unlockedZones.push(idx);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, cubeVerts, gl.STATIC_DRAW);
+
+    const stride = 8 * 4;
+    const locPos = gl.getAttribLocation(prog, "aPos");
+    const locNorm = gl.getAttribLocation(prog, "aNorm");
+    const locUv = gl.getAttribLocation(prog, "aUv");
+    gl.enableVertexAttribArray(locPos);
+    gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(locNorm);
+    gl.vertexAttribPointer(locNorm, 3, gl.FLOAT, false, stride, 12);
+    gl.enableVertexAttribArray(locUv);
+    gl.vertexAttribPointer(locUv, 2, gl.FLOAT, false, stride, 24);
+
+    const uMVP = gl.getUniformLocation(prog, "uMVP");
+    const uModel = gl.getUniformLocation(prog, "uModel");
+    const uColor = gl.getUniformLocation(prog, "uColor");
+    const uFogColor = gl.getUniformLocation(prog, "uFogColor");
+    const uUseTex = gl.getUniformLocation(prog, "uUseTex");
+    const uEmissive = gl.getUniformLocation(prog, "uEmissive");
+
+    // Matrix helpers (column-major)
+    function mat4Perspective(fovRad, aspect, near, far) {
+      const f = 1 / Math.tan(fovRad / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    }
+
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+          out[j * 4 + i] =
+            a[0 * 4 + i] * b[j * 4 + 0] +
+            a[1 * 4 + i] * b[j * 4 + 1] +
+            a[2 * 4 + i] * b[j * 4 + 2] +
+            a[3 * 4 + i] * b[j * 4 + 3];
+        }
       }
-      const z = ZONES[idx];
-      zoneRuntime = {
-        platforms: z.platforms.map(p => ({ ...p })),
-        coins: z.coins.map(c => ({ ...c, collected: false })),
-        checkpoints: z.checkpoints.map(cp => ({ ...cp, active: false })),
-        bridges: z.bridges.map(b => ({ ...b, unlocked: false })),
-        gates: z.gates.map(g => ({ ...g, unlocked: false })),
-        chests: z.chests.map(ch => ({ ...ch, opened: false })),
-        goal: { ...z.goal }
-      };
+      return out;
+    }
 
-      let spawnX = z.spawn.x;
-      let spawnY = z.spawn.y;
-      if (useSavedCheckpoint && state.savedCheckpoint && state.savedZoneIdx === idx) {
-        spawnX = state.savedCheckpoint.x;
-        spawnY = state.savedCheckpoint.y - 50;
+    function mat4LookAt(eye, target, up) {
+      let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+      let len = Math.hypot(zx, zy, zz) || 1;
+      zx /= len; zy /= len; zz /= len;
+      let xx = up[1] * zz - up[2] * zy;
+      let xy = up[2] * zx - up[0] * zz;
+      let xz = up[0] * zy - up[1] * zx;
+      len = Math.hypot(xx, xy, xz) || 1;
+      xx /= len; xy /= len; xz /= len;
+      const yx = zy * xz - zz * xy;
+      const yy = zz * xx - zx * xz;
+      const yz = zx * xy - zy * xx;
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+        1
+      ]);
+    }
+
+    function mat4Model(x, y, z, sx, sy, sz, ry = 0, rx = 0) {
+      const cy = Math.cos(ry), syr = Math.sin(ry);
+      const cx = Math.cos(rx), sxr = Math.sin(rx);
+      return new Float32Array([
+        cy * sx, syr * sxr * sx, -syr * cx * sx, 0,
+        0, cx * sy, sxr * sy, 0,
+        syr * sz, -cy * sxr * sz, cy * cx * sz, 0,
+        x, y, z, 1
+      ]);
+    }
+
+    // Texture cache for 3D Reading Gate signs
+    const texCache = new Map();
+    function getTextTex(label, bgColor = "#0f172a", borderColor = "#38bdf8") {
+      const key = label + "|" + bgColor + "|" + borderColor;
+      if (texCache.has(key)) return texCache.get(key);
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 128;
+      const g = c.getContext("2d");
+      g.fillStyle = bgColor;
+      g.fillRect(0, 0, 256, 128);
+      g.strokeStyle = borderColor;
+      g.lineWidth = 10;
+      g.strokeRect(5, 5, 246, 118);
+      g.fillStyle = "#ffffff";
+      g.font = "900 34px 'Segoe UI', sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(label, 128, 66, 224);
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      texCache.set(key, tex);
+      return tex;
+    }
+
+    // ==================== GAMEPLAY STATE ====================
+    const LANE_X = [-2.6, 0, 2.6];
+    let gameState = "menu"; // menu | playing | gameover | victory
+    let levelIdx = 0;
+    let lives = 3;
+    let score = 0;
+    let multiplier = 1;
+    let runCoins = 0;
+    let progressZ = 0;
+    let lane = 1;
+    let playerX = 0;
+    let playerY = 0;
+    let playerVy = 0;
+    let invuln = 0;
+    let shake = 0;
+    let boost = 0;
+    let runAnim = 0;
+
+    let obstacles = []; // { z, lane, type: 'low'|'high'|'gap', hit }
+    let coins3d = [];   // { z, lane, y, taken }
+    let gates = [];     // { z, q, opts, ans, resolved, resolvedTime }
+    let particles3d = [];
+
+    function generateLevelObjects(idx) {
+      const lvl = LEVELS[idx];
+      obstacles = [];
+      coins3d = [];
+      gates = [];
+      particles3d = [];
+
+      // Place 3 Reading Gates evenly along the level
+      const gateZs = [
+        Math.floor(lvl.length * 0.28),
+        Math.floor(lvl.length * 0.58),
+        Math.floor(lvl.length * 0.85)
+      ];
+      lvl.prompts.forEach((p, i) => {
+        gates.push({ z: gateZs[i], q: p.q, opts: p.opts, ans: p.ans, resolved: false });
+      });
+
+      // Place hazards & coins between gates
+      for (let z = 24; z < lvl.length - 18; z += 13) {
+        const nearGate = gateZs.some(gz => Math.abs(z - gz) < 16);
+        if (nearGate) continue;
+
+        const r = Math.random();
+        const obLane = Math.floor(Math.random() * 3);
+        if (r < 0.42) {
+          // Low laser/spike barrier (jump or dodge!)
+          obstacles.push({ z, lane: obLane, type: "low", hit: false });
+          // Coin above it to reward jumping!
+          coins3d.push({ z, lane: obLane, y: 2.1, taken: false });
+        } else if (r < 0.72) {
+          // Tall pillar (must switch lane!)
+          obstacles.push({ z, lane: obLane, type: "high", hit: false });
+          const safeLane = (obLane + 1) % 3;
+          coins3d.push({ z, lane: safeLane, y: 0.9, taken: false });
+        } else {
+          // Double tall pillars leaving 1 safe lane!
+          const safe = Math.floor(Math.random() * 3);
+          for (let l = 0; l < 3; l++) {
+            if (l !== safe) obstacles.push({ z, lane: l, type: "high", hit: false });
+          }
+          coins3d.push({ z, lane: safe, y: 0.9, taken: false });
+        }
       }
+    }
 
-      player.x = spawnX;
-      player.y = spawnY;
-      player.vx = 0;
-      player.vy = 0;
-      player.respawnX = spawnX;
-      player.respawnY = z.spawn.y;
-      player.boostTimer = 0;
-      particles = [];
-      floatingTexts = [];
-      saveState(false);
+    function startNewRun() {
+      levelIdx = 0;
+      lives = 3;
+      score = 0;
+      multiplier = 1;
+      runCoins = 0;
+      progressZ = 0;
+      lane = 1;
+      playerX = 0;
+      playerY = 0;
+      playerVy = 0;
+      invuln = 0;
+      shake = 0;
+      boost = 0;
+      generateLevelObjects(0);
+      gameState = "playing";
+      document.getElementById("overlay").classList.remove("active");
+      updateHUD();
     }
 
     function updateHUD() {
-      const z = ZONES[currentZoneIdx];
-      document.getElementById("hud-zone").textContent = `${z.badge} · ${z.difficulty}`;
-      document.getElementById("hud-coins").textContent = state.coins;
-      document.getElementById("hud-streak").textContent = state.streak;
-      document.getElementById("btn-sound").textContent = state.soundOn ? "🔊" : "🔇";
+      const lvl = LEVELS[levelIdx];
+      document.getElementById("hud-level").textContent = `Niv ${levelIdx + 1}/13 · ${lvl.name}`;
+      document.getElementById("hud-lives").textContent = lives > 0 ? "❤️".repeat(lives) : "💀 0";
+      document.getElementById("hud-score").textContent = Math.floor(score);
+      document.getElementById("hud-mult").textContent = `x${multiplier}`;
+      document.getElementById("hud-coins").textContent = save.coins;
+      document.getElementById("hud-dist").textContent = `Meta: ${Math.min(100, Math.floor((progressZ / lvl.length) * 100))}%`;
+      document.getElementById("hud-best").textContent = `Récord: ${save.highScore}`;
+      document.getElementById("btn-sound").textContent = save.soundOn ? "🔊" : "🔇";
     }
 
-    function spawnParticles(x, y, color, count = 14) {
+    function flash(msg, color = "#fde68a") {
+      const el = document.getElementById("flash-msg");
+      el.textContent = msg;
+      el.style.color = color;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 850);
+    }
+
+    function loseLife(reason) {
+      if (invuln > 0 || gameState !== "playing") return;
+      lives--;
+      multiplier = 1;
+      invuln = 1.4;
+      shake = 0.45;
+      sfx.hit();
+      flash(reason + " (-1 ❤️)", "#fb7185");
+      spawnBurst3D(playerX, playerY + 0.8, 0, [1.0, 0.2, 0.3], 18);
+      updateHUD();
+
+      if (lives <= 0) {
+        gameState = "gameover";
+        sfx.over();
+        if (score > save.highScore) save.highScore = Math.floor(score);
+        persistSave();
+        showGameOverOverlay();
+      }
+    }
+
+    function spawnBurst3D(x, y, z, color, count = 14) {
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const speed = 1.5 + Math.random() * 4;
-        particles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
-          life: 28 + Math.random() * 18,
-          maxLife: 46,
-          size: 4 + Math.random() * 4,
+        particles3d.push({
+          x, y, z,
+          vx: (Math.random() - 0.5) * 9,
+          vy: Math.random() * 6 + 2,
+          vz: (Math.random() - 0.5) * 9,
+          life: 0.6 + Math.random() * 0.4,
           color
         });
       }
     }
 
-    function spawnFloatingText(x, y, text, color = "#fde68a") {
-      floatingTexts.push({ x, y, text, color, life: 45 });
-    }
-
-    // ==================== OVERLAYS (READING & SAVE) ====================
-    const overlay = document.getElementById("modal-overlay");
-    const modalContent = document.getElementById("modal-content");
-    let paceTimer = null;
-    let flashTimer = null;
-
-    function closeModal() {
-      if (paceTimer) { clearInterval(paceTimer); paceTimer = null; }
-      if (flashTimer) { clearInterval(flashTimer); flashTimer = null; }
-      window.speechSynthesis && window.speechSynthesis.cancel();
-      overlay.classList.remove("active");
-      modalOpen = false;
-      keys.left = keys.right = keys.jump = false;
-    }
-
-    function openBridgeModal(bridge) {
-      modalOpen = true;
-      keys.left = keys.right = keys.jump = false;
-      overlay.classList.add("active");
-      const startTime = performance.now();
-
-      modalContent.innerHTML = `
-        <div class="modal-header">
-          <div>
-            <span class="modal-tag">🌉 Puente de Palabras · Ritmo ${bridge.paceMs}ms</span>
-            <h2 class="modal-title">${bridge.title}</h2>
-          </div>
-          <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
-        </div>
-        <p style="color:#cbd5e1; margin:0; font-size:14px;">
-          Sigue el ritmo iluminado y lee cada bloque de un vistazo para construir el puente:
-        </p>
-        <div class="chunk-row" id="m-chunks">
-          ${bridge.chunks.map((c, i) => `<div class="chunk-pill" data-idx="${i}">${c}</div>`).join("")}
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:14px;">
-          <button class="blox-btn btn-sky" id="m-pace">▶ Repetir guía</button>
-          <button class="blox-btn btn-ghost" id="m-speak">🔊 Escuchar</button>
-          <button class="blox-btn btn-primary" id="m-build">✅ ¡Leído! Construir puente (+10 🪙)</button>
-        </div>
-      `;
-
-      document.getElementById("m-close").onclick = closeModal;
-      document.getElementById("m-speak").onclick = () => speakSpanish(bridge.chunks.join(" "));
-
-      const pills = modalContent.querySelectorAll(".chunk-pill");
-      function runPace() {
-        if (paceTimer) clearInterval(paceTimer);
-        let idx = 0;
-        pills.forEach(p => p.classList.remove("lit", "done"));
-        pills[0].classList.add("lit");
-        paceTimer = setInterval(() => {
-          pills[idx].classList.remove("lit");
-          pills[idx].classList.add("done");
-          idx++;
-          if (idx >= pills.length) {
-            clearInterval(paceTimer);
-            paceTimer = null;
-          } else {
-            pills[idx].classList.add("lit");
-          }
-        }, bridge.paceMs);
+    // ==================== INPUT ====================
+    function moveLeft() { if (gameState === "playing" && lane > 0) lane--; }
+    function moveRight() { if (gameState === "playing" && lane < 2) lane++; }
+    function doJump() {
+      if (gameState === "playing" && playerY <= 0.02) {
+        playerVy = 12.2;
+        sfx.jump();
       }
-      document.getElementById("m-pace").onclick = runPace;
-      runPace();
-
-      document.getElementById("m-build").onclick = () => {
-        const elapsedSec = (performance.now() - startTime) / 1000;
-        const targetSec = (bridge.chunks.length * bridge.paceMs) / 1000 + 2.5;
-        const speedBonus = elapsedSec <= targetSec ? 5 : 0;
-        bridge.unlocked = true;
-        bridge.platforms.forEach(bp => {
-          zoneRuntime.platforms.push({ ...bp, type: "word" });
-          spawnParticles(bp.x + bp.w / 2, bp.y, "#fbbf24", 10);
-        });
-        state.coins += 10 + speedBonus;
-        state.streak += 1;
-        saveState(false);
-        sfx.unlock();
-        spawnFloatingText(player.x, player.y - 25, speedBonus ? `¡Súper rápido! +${10 + speedBonus} 🪙` : "¡Puente listo! +10 🪙", "#6ee7b7");
-        closeModal();
-      };
     }
 
-    function openGateModal(gate) {
-      modalOpen = true;
-      keys.left = keys.right = keys.jump = false;
-      overlay.classList.add("active");
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") moveLeft();
+      if (e.code === "ArrowRight" || e.code === "KeyD") moveRight();
+      if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
+        doJump();
+        e.preventDefault();
+      }
+    });
 
-      modalContent.innerHTML = `
-        <div class="modal-header">
-          <div>
-            <span class="modal-tag">🚪 Puerta Mágica</span>
-            <h2 class="modal-title">${gate.guardian}</h2>
-          </div>
-          <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
+    // Swipe support on canvas
+    let touchStartX = null, touchStartY = null;
+    canvas.addEventListener("touchstart", (e) => {
+      document.getElementById("touch-controls").classList.add("force-show");
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    canvas.addEventListener("touchend", (e) => {
+      if (touchStartX === null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 25) {
+        if (dx < 0) moveLeft(); else moveRight();
+      } else if (dy < -25) {
+        doJump();
+      }
+      touchStartX = null;
+    }, { passive: true });
+
+    document.getElementById("t-left").onclick = moveLeft;
+    document.getElementById("t-right").onclick = moveRight;
+    document.getElementById("t-jump").onclick = doJump;
+    document.getElementById("btn-touch").onclick = () => document.getElementById("touch-controls").classList.toggle("force-show");
+    document.getElementById("btn-sound").onclick = () => { save.soundOn = !save.soundOn; persistSave(); };
+
+    // ==================== OVERLAYS ====================
+    const overlay = document.getElementById("overlay");
+    const card = document.getElementById("overlay-card");
+
+    function showMenuOverlay() {
+      gameState = "menu";
+      overlay.classList.add("active");
+      card.innerHTML = `
+        <div style="font-size:54px;">🐻⚡</div>
+        <h1 style="margin:6px 0; font-size:28px; font-weight:900;">BEAR READING RUSH 3D</h1>
+        <p style="color:#cbd5e1; font-size:15px; line-height:1.5; margin:8px 0 16px;">
+          Corre a toda velocidad por <strong>13 mundos en 3D</strong>.<br>
+          Esquiva láseres y pilares, <strong>lee rápido las puertas en marcha</strong> para elegir el carril correcto y acumula puntos.<br>
+          <span style="color:#fb7185; font-weight:800;">⚠️ Solo tienes 3 vidas: si las pierdes, se acabó la partida.</span>
+        </p>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+          <div class="pill">🏆 Récord: ${save.highScore}</div>
+          <div class="pill">🪙 Monedas: ${save.coins}</div>
+          <div class="pill">🗺️ Mejor Nivel: ${save.bestLevel + 1}/13</div>
         </div>
-        <div class="clue-box">${gate.clue}</div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span style="font-size:14px; color:#94a3b8; font-weight:700;">Elige la respuesta correcta para abrir el paso:</span>
-          <button class="blox-btn btn-ghost" id="m-speak" style="padding:6px 12px; font-size:13px;">🔊 Escuchar</button>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button class="action-btn b-green" id="m-play">▶ ¡CORRER AHORA!</button>
+          <button class="action-btn b-amber" id="m-shop">🐻 Trajes</button>
+          <button class="action-btn b-dark" id="m-save">💾 Guardar / Código</button>
         </div>
-        <div class="options-grid" id="m-options">
-          ${gate.options.map((opt, idx) => `
-            <button class="option-card" data-idx="${idx}">
-              <span style="font-size:34px">${opt.emoji}</span>
-              <span>${opt.label}</span>
-            </button>
-          `).join("")}
-        </div>
-        <div class="feedback-banner" id="m-feedback"></div>
       `;
-
-      document.getElementById("m-close").onclick = closeModal;
-      document.getElementById("m-speak").onclick = () => speakSpanish(gate.clue);
-
-      const fb = document.getElementById("m-feedback");
-      modalContent.querySelectorAll(".option-card").forEach(btn => {
-        btn.onclick = () => {
-          const opt = gate.options[Number(btn.dataset.idx)];
-          if (opt.correct) {
-            btn.classList.add("right");
-            fb.textContent = "¡Correcto! ¡Puerta desbloqueada! (+15 🪙)";
-            fb.className = "feedback-banner show ok";
-            gate.unlocked = true;
-            state.coins += 15;
-            state.streak += 1;
-            saveState(false);
-            sfx.unlock();
-            spawnParticles(gate.x, gate.y - 40, "#10b981", 20);
-            spawnFloatingText(gate.x, gate.y - 60, "+15 🪙", "#6ee7b7");
-            setTimeout(closeModal, 650);
-          } else {
-            btn.classList.add("wrong");
-            state.streak = 0;
-            saveState(false);
-            sfx.err();
-            fb.textContent = "Casi... Lee la pista otra vez e inténtalo de nuevo.";
-            fb.className = "feedback-banner show err";
-          }
-        };
-      });
+      document.getElementById("m-play").onclick = startNewRun;
+      document.getElementById("m-shop").onclick = () => showShopOverlay(showMenuOverlay);
+      document.getElementById("m-save").onclick = () => showSaveOverlay(showMenuOverlay);
     }
 
-    function openChestModal(chest) {
-      modalOpen = true;
-      keys.left = keys.right = keys.jump = false;
+    function showGameOverOverlay() {
       overlay.classList.add("active");
-
-      const shuffled = [...chest.options].sort(() => Math.random() - 0.5);
-      const totalMs = (chest.timeSec || 6) * 1000;
-      let leftMs = totalMs;
-
-      modalContent.innerHTML = `
-        <div class="modal-header">
-          <div>
-            <span class="modal-tag">⚡ Cofre Relámpago · ${(totalMs/1000).toFixed(1)}s</span>
-            <h2 class="modal-title">¡Lectura Rápida!</h2>
-          </div>
-          <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
+      document.getElementById("reading-banner").classList.remove("active");
+      card.innerHTML = `
+        <div style="font-size:56px;">💀🐻</div>
+        <h2 style="margin:6px 0; font-size:30px; color:#fb7185; font-weight:900;">¡GAME OVER!</h2>
+        <p style="color:#cbd5e1; font-size:15px; margin:8px 0 16px;">
+          Te quedaste sin vidas en el <strong>Nivel ${levelIdx + 1} (${LEVELS[levelIdx].name})</strong>.<br>
+          No puedes continuar esta carrera: ¡empieza una nueva y supera tu récord!
+        </p>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+          <div class="pill">⚡ Puntos: ${Math.floor(score)}</div>
+          <div class="pill">🏆 Récord: ${save.highScore}</div>
+          <div class="pill">🪙 +${runCoins}</div>
         </div>
-        <div class="timer-track"><div class="timer-fill" id="flash-bar"></div></div>
-        <div style="text-align:center;">
-          <p style="color:#cbd5e1; margin:0; font-size:14px;">Toca la palabra exacta antes de que se acabe el tiempo:</p>
-          <div class="flash-word-box">${chest.word}</div>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button class="action-btn b-green" id="go-retry">🔄 Nueva Carrera (Nivel 1)</button>
+          <button class="action-btn b-amber" id="go-shop">🐻 Trajes</button>
         </div>
-        <div class="options-grid" style="grid-template-columns: repeat(2, 1fr);">
-          ${shuffled.map(w => `
-            <button class="option-card flash-opt" data-word="${w}" style="font-size:18px; padding:16px;">
-              ${w}
-            </button>
-          `).join("")}
-        </div>
-        <div class="feedback-banner" id="m-feedback"></div>
       `;
-
-      document.getElementById("m-close").onclick = closeModal;
-      const bar = document.getElementById("flash-bar");
-      const fb = document.getElementById("m-feedback");
-
-      flashTimer = setInterval(() => {
-        leftMs -= 80;
-        bar.style.width = Math.max(0, (leftMs / totalMs) * 100) + "%";
-        if (leftMs <= 0) {
-          clearInterval(flashTimer);
-          flashTimer = null;
-          sfx.err();
-          fb.textContent = "⏱️ ¡Tiempo agotado! Inténtalo de nuevo.";
-          fb.className = "feedback-banner show err";
-          setTimeout(() => openChestModal(chest), 900);
-        }
-      }, 80);
-
-      modalContent.querySelectorAll(".flash-opt").forEach(btn => {
-        btn.onclick = () => {
-          if (btn.dataset.word === chest.word) {
-            clearInterval(flashTimer);
-            flashTimer = null;
-            btn.classList.add("right");
-            chest.opened = true;
-            state.coins += 20;
-            state.streak += 1;
-            player.boostTimer = 300;
-            saveState(false);
-            sfx.unlock();
-            spawnParticles(chest.x, chest.y - 20, "#fbbf24", 22);
-            spawnFloatingText(chest.x, chest.y - 40, "¡TURBO +20 🪙!", "#fde68a");
-            fb.textContent = "¡Genial! +20 🪙 y ¡Velocidad Turbo activada!";
-            fb.className = "feedback-banner show ok";
-            setTimeout(closeModal, 650);
-          } else {
-            btn.classList.add("wrong");
-            state.streak = 0;
-            saveState(false);
-            sfx.err();
-            fb.textContent = "¡Cuidado con las letras parecidas!";
-            fb.className = "feedback-banner show err";
-          }
-        };
-      });
+      document.getElementById("go-retry").onclick = startNewRun;
+      document.getElementById("go-shop").onclick = () => showShopOverlay(showGameOverOverlay);
     }
 
-    function openShopModal() {
-      modalOpen = true;
-      keys.left = keys.right = keys.jump = false;
+    function showVictoryOverlay() {
+      gameState = "victory";
+      sfx.win();
+      if (score > save.highScore) save.highScore = Math.floor(score);
+      save.bestLevel = 12;
+      persistSave();
       overlay.classList.add("active");
+      document.getElementById("reading-banner").classList.remove("active");
+      card.innerHTML = `
+        <div style="font-size:60px;">🏆👑🐻</div>
+        <h2 style="margin:6px 0; font-size:28px; color:#fde047; font-weight:900;">¡CAMPEÓN SUPREMO 3D!</h2>
+        <p style="color:#cbd5e1; font-size:15px; margin:8px 0 16px;">
+          ¡Has sobrevivido a los 13 mundos en 3D leyendo a máxima velocidad!
+        </p>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+          <div class="pill">⚡ Puntos: ${Math.floor(score)}</div>
+          <div class="pill">❤️ Vidas: ${lives}</div>
+        </div>
+        <button class="action-btn b-green" id="v-again">🔄 Jugar otra vez</button>
+      `;
+      document.getElementById("v-again").onclick = startNewRun;
+    }
 
-      function renderShop() {
-        modalContent.innerHTML = `
-          <div class="modal-header">
-            <div>
-              <span class="modal-tag">🐻 Personalización</span>
-              <h2 class="modal-title">Tienda del Oso (🪙 ${state.coins})</h2>
-            </div>
-            <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
-          </div>
+    function showShopOverlay(onBack) {
+      const wasPlaying = gameState === "playing";
+      if (wasPlaying) gameState = "paused";
+      overlay.classList.add("active");
+      function render() {
+        card.innerHTML = `
+          <h2 style="margin:0 0 6px;">🐻 Trajes del Oso (🪙 ${save.coins})</h2>
           <div class="shop-grid">
-            ${SKINS.map(skin => {
-              const unlocked = state.unlockedSkins.includes(skin.id);
-              const equipped = state.equippedSkin === skin.id;
-              const canBuy = state.coins >= skin.price;
+            ${SKINS.map(s => {
+              const owned = save.unlockedSkins.includes(s.id);
+              const eq = save.equippedSkin === s.id;
+              const ok = save.coins >= s.price;
               return `
-                <div class="skin-card ${equipped ? "equipped" : ""}">
-                  <div style="text-align:center;">
-                    <div style="font-size:38px">${skin.emoji}</div>
-                    <div style="font-weight:900; font-size:15px; margin-top:4px;">${skin.name}</div>
-                    <div style="font-size:12px; color:#94a3b8; margin-top:2px;">${skin.desc}</div>
-                  </div>
-                  ${
-                    equipped
-                      ? `<button class="blox-btn btn-amber" disabled style="width:100%; padding:8px; font-size:13px; opacity:0.9;">✅ Equipado</button>`
-                      : unlocked
-                        ? `<button class="blox-btn btn-sky shop-equip" data-id="${skin.id}" style="width:100%; padding:8px; font-size:13px;">Equipar</button>`
-                        : `<button class="blox-btn ${canBuy ? "btn-primary" : "btn-ghost"} shop-buy" data-id="${skin.id}" ${canBuy ? "" : "disabled"} style="width:100%; padding:8px; font-size:13px;">🪙 ${skin.price}</button>`
-                  }
+                <div class="skin-item ${eq ? "equipped" : ""}">
+                  <div style="font-size:34px;">${s.emoji}</div>
+                  <div style="font-weight:900; font-size:14px;">${s.name}</div>
+                  ${eq ? `<button class="action-btn b-amber" disabled style="padding:7px; font-size:12px;">✅ Equipado</button>`
+                    : owned ? `<button class="action-btn b-sky s-eq" data-id="${s.id}" style="padding:7px; font-size:12px;">Equipar</button>`
+                    : `<button class="action-btn ${ok ? "b-green" : "b-dark"} s-buy" data-id="${s.id}" ${ok ? "" : "disabled"} style="padding:7px; font-size:12px;">🪙 ${s.price}</button>`}
                 </div>
               `;
             }).join("")}
           </div>
+          <button class="action-btn b-dark" id="s-back">⬅ Volver</button>
         `;
-        document.getElementById("m-close").onclick = closeModal;
-        modalContent.querySelectorAll(".shop-equip").forEach(b => {
-          b.onclick = () => { state.equippedSkin = b.dataset.id; saveState(false); sfx.coin(); renderShop(); };
+        card.querySelectorAll(".s-eq").forEach(b => b.onclick = () => { save.equippedSkin = b.dataset.id; persistSave(); sfx.coin(); render(); });
+        card.querySelectorAll(".s-buy").forEach(b => b.onclick = () => {
+          const sk = SKINS.find(x => x.id === b.dataset.id);
+          if (sk && save.coins >= sk.price) {
+            save.coins -= sk.price;
+            save.unlockedSkins.push(sk.id);
+            save.equippedSkin = sk.id;
+            persistSave(); sfx.good(); render();
+          }
         });
-        modalContent.querySelectorAll(".shop-buy").forEach(b => {
-          b.onclick = () => {
-            const skin = SKINS.find(s => s.id === b.dataset.id);
-            if (skin && state.coins >= skin.price) {
-              state.coins -= skin.price;
-              state.unlockedSkins.push(skin.id);
-              state.equippedSkin = skin.id;
-              saveState(false);
-              sfx.unlock();
-              renderShop();
-            }
-          };
-        });
-      }
-      renderShop();
-    }
-
-    function openSaveModal() {
-      modalOpen = true;
-      keys.left = keys.right = keys.jump = false;
-      overlay.classList.add("active");
-      saveState(false);
-      const exportCode = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-
-      modalContent.innerHTML = `
-        <div class="modal-header">
-          <div>
-            <span class="modal-tag">💾 Progreso Guardado</span>
-            <h2 class="modal-title">Guardar y Cargar Partida</h2>
-          </div>
-          <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
-        </div>
-        <div class="save-box">
-          <div style="font-weight:800; font-size:15px;">Estado actual guardado en este navegador:</div>
-          <div style="color:#94a3b8; font-size:13px; margin-top:4px;">
-            Nivel ${currentZoneIdx + 1}/13 · 🪙 ${state.coins} monedas · ${state.completedZones.length} niveles completados · Último guardado: ${state.lastSavedAt || "Ahora"}
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
-            <button class="blox-btn btn-primary" id="s-now">💾 Guardar ahora</button>
-            <button class="blox-btn btn-sky" id="s-copy">📋 Copiar código</button>
-          </div>
-        </div>
-        <div class="save-box">
-          <div style="font-weight:800; font-size:14px;">Código de respaldo (para llevar tu partida a otro dispositivo):</div>
-          <input class="code-input" id="s-code" value="${exportCode}" />
-          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-            <button class="blox-btn btn-amber" id="s-load">📥 Cargar código pegado</button>
-            <button class="blox-btn btn-ghost" id="s-reset">🗑️ Reiniciar partida</button>
-          </div>
-        </div>
-        <div class="feedback-banner" id="s-fb"></div>
-      `;
-
-      document.getElementById("m-close").onclick = closeModal;
-      const fb = document.getElementById("s-fb");
-      document.getElementById("s-now").onclick = () => {
-        saveState(true);
-        fb.textContent = "✅ ¡Partida guardada correctamente!";
-        fb.className = "feedback-banner show ok";
-      };
-      document.getElementById("s-copy").onclick = () => {
-        const inp = document.getElementById("s-code");
-        inp.select();
-        navigator.clipboard && navigator.clipboard.writeText(inp.value).catch(() => {});
-        fb.textContent = "📋 Código copiado al portapapeles.";
-        fb.className = "feedback-banner show ok";
-      };
-      document.getElementById("s-load").onclick = () => {
-        try {
-          const decoded = JSON.parse(decodeURIComponent(escape(atob(document.getElementById("s-code").value.trim()))));
-          state = { ...DEFAULT_STATE, ...decoded };
-          loadZone(Math.min(state.savedZoneIdx || 0, ZONES.length - 1), true);
-          sfx.unlock();
-          fb.textContent = "✅ ¡Partida cargada! Volviendo al nivel guardado...";
-          fb.className = "feedback-banner show ok";
-          setTimeout(closeModal, 700);
-        } catch {
-          sfx.err();
-          fb.textContent = "❌ Código inválido. Comprueba que lo pegaste completo.";
-          fb.className = "feedback-banner show err";
-        }
-      };
-      document.getElementById("s-reset").onclick = () => {
-        state = { ...DEFAULT_STATE };
-        localStorage.removeItem(STORAGE_KEY);
-        loadZone(0, false);
-        closeModal();
-        showToast("🔄 Partida reiniciada");
-      };
-    }
-
-    function openZonesModal() {
-      modalOpen = true;
-      keys.left = keys.right = keys.jump = false;
-      overlay.classList.add("active");
-
-      modalContent.innerHTML = `
-        <div class="modal-header">
-          <div>
-            <span class="modal-tag">🗺️ Mapa · 13 Niveles</span>
-            <h2 class="modal-title">Elige un Nivel</h2>
-          </div>
-          <button class="blox-btn btn-ghost" id="m-close" style="padding:8px 12px">✖</button>
-        </div>
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:8px;">
-          ${ZONES.map((z, i) => {
-            const active = i === currentZoneIdx;
-            const done = state.completedZones.includes(i);
-            return `
-              <button class="blox-btn ${active ? "btn-amber" : "btn-ghost"} zone-pick" data-idx="${i}" style="justify-content:space-between; width:100%; text-align:left;">
-                <span>${done ? "✅ " : ""}${z.badge}: ${z.name}</span>
-                <span style="font-size:12px; opacity:0.85;">${z.difficulty}</span>
-              </button>
-            `;
-          }).join("")}
-        </div>
-      `;
-      document.getElementById("m-close").onclick = closeModal;
-      modalContent.querySelectorAll(".zone-pick").forEach(b => {
-        b.onclick = () => {
-          loadZone(Number(b.dataset.idx), false);
-          closeModal();
+        document.getElementById("s-back").onclick = () => {
+          if (wasPlaying) { gameState = "playing"; overlay.classList.remove("active"); }
+          else onBack();
         };
-      });
+      }
+      render();
     }
 
-    function openVictoryModal() {
-      modalOpen = true;
-      keys.left = keys.right = keys.jump = false;
+    function showSaveOverlay(onBack) {
+      const wasPlaying = gameState === "playing";
+      if (wasPlaying) gameState = "paused";
       overlay.classList.add("active");
-      sfx.win();
-      if (!state.completedZones.includes(currentZoneIdx)) {
-        state.completedZones.push(currentZoneIdx);
-      }
-      saveState(false);
-
-      modalContent.innerHTML = `
-        <div style="text-align:center; padding:10px 4px;">
-          <div style="font-size:64px; margin-bottom:6px;">🏆🐻🎉</div>
-          <span class="modal-tag">¡13 Niveles Completados!</span>
-          <h2 class="modal-title" style="font-size:26px; margin-top:8px;">¡Eres Leyenda de la Lectura Rápida!</h2>
-          <p style="color:#cbd5e1; font-size:15px; margin:10px 0 18px;">
-            Has superado los 13 mundos, cruzado todos los puentes de palabras y vencido cada cofre contrarreloj.
-          </p>
-          <div style="display:flex; justify-content:center; gap:14px; margin-bottom:20px;">
-            <div class="hud-pill">🪙 ${state.coins} Monedas</div>
-            <div class="hud-pill">🔥 Racha: ${state.streak}</div>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
-            <button class="blox-btn btn-amber" id="v-shop">🐻 Ir a la Tienda</button>
-            <button class="blox-btn btn-primary" id="v-replay">🔄 Volver al Nivel 1</button>
-          </div>
+      persistSave();
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+      card.innerHTML = `
+        <h2 style="margin:0 0 8px;">💾 Guardar Progreso</h2>
+        <p style="color:#94a3b8; font-size:13px; margin:0 0 10px;">
+          Tu récord (${save.highScore}), monedas (${save.coins}) y trajes se guardan automáticamente en este navegador.
+        </p>
+        <input class="code-input" id="sv-code" value="${code}" />
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="action-btn b-sky" id="sv-copy">📋 Copiar código</button>
+          <button class="action-btn b-amber" id="sv-load">📥 Cargar código</button>
         </div>
+        <button class="action-btn b-dark" id="sv-back">⬅ Volver</button>
       `;
-      document.getElementById("v-shop").onclick = () => openShopModal();
-      document.getElementById("v-replay").onclick = () => { loadZone(0, false); closeModal(); };
-    }
-
-    document.getElementById("btn-save").onclick = openSaveModal;
-    document.getElementById("btn-shop").onclick = openShopModal;
-    document.getElementById("btn-zones").onclick = openZonesModal;
-    document.getElementById("btn-sound").onclick = () => { state.soundOn = !state.soundOn; saveState(false); };
-    document.getElementById("btn-touch-toggle").onclick = () => {
-      document.getElementById("touch-controls").classList.toggle("force-show");
-    };
-    window.addEventListener("touchstart", () => {
-      document.getElementById("touch-controls").classList.add("force-show");
-    }, { once: true, passive: true });
-
-    // ==================== PHYSICS & UPDATE ====================
-    function rectsOverlap(a, b) {
-      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-    }
-
-    function update() {
-      tick++;
-      if (modalOpen) return;
-
-      const z = ZONES[currentZoneIdx];
-
-      for (const p of zoneRuntime.platforms) {
-        if (p.type === "moving") {
-          p.prevX = p.x;
-          p.x += p.vx;
-          if (p.x <= p.minX || p.x >= p.maxX) p.vx *= -1;
+      document.getElementById("sv-copy").onclick = () => {
+        const i = document.getElementById("sv-code");
+        i.select();
+        navigator.clipboard && navigator.clipboard.writeText(i.value).catch(() => {});
+        flash("📋 Código copiado", "#38bdf8");
+      };
+      document.getElementById("sv-load").onclick = () => {
+        try {
+          save = { ...DEFAULT_SAVE, ...JSON.parse(decodeURIComponent(escape(atob(document.getElementById("sv-code").value.trim())))) };
+          persistSave();
+          flash("✅ Progreso cargado", "#10b981");
+        } catch {
+          flash("❌ Código inválido", "#fb7185");
         }
-      }
+      };
+      document.getElementById("sv-back").onclick = () => {
+        if (wasPlaying) { gameState = "playing"; overlay.classList.remove("active"); }
+        else onBack();
+      };
+    }
 
-      const speed = player.boostTimer > 0 ? 6.6 : 4.7;
-      if (player.boostTimer > 0) player.boostTimer--;
+    document.getElementById("btn-shop").onclick = () => showShopOverlay(showMenuOverlay);
+    document.getElementById("btn-save").onclick = () => showSaveOverlay(showMenuOverlay);
 
-      if (keys.left) {
-        player.vx = -speed;
-        player.facing = -1;
-        player.walkAnim += 0.22;
-      } else if (keys.right) {
-        player.vx = speed;
-        player.facing = 1;
-        player.walkAnim += 0.22;
+    // ==================== UPDATE & RENDER LOOP ====================
+    let lastTime = performance.now();
+
+    function drawBox(vp, x, y, z, sx, sy, sz, color, ry = 0, rx = 0, tex = null, emissive = 0.0) {
+      const m = mat4Model(x, y, z, sx, sy, sz, ry, rx);
+      const mvp = mat4Mul(vp, m);
+      gl.uniformMatrix4fv(uMVP, false, mvp);
+      gl.uniformMatrix4fv(uModel, false, m);
+      gl.uniform3fv(uColor, color);
+      gl.uniform1f(uEmissive, emissive);
+      if (tex) {
+        gl.uniform1f(uUseTex, 1.0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
       } else {
-        player.vx *= 0.72;
-        if (Math.abs(player.vx) < 0.1) player.vx = 0;
+        gl.uniform1f(uUseTex, 0.0);
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, 36);
+    }
+
+    function updateGame(dt) {
+      if (gameState !== "playing") return;
+
+      const lvl = LEVELS[levelIdx];
+      const curSpeed = lvl.speed + (boost > 0 ? 9.0 : 0);
+      if (boost > 0) boost -= dt;
+      if (invuln > 0) invuln -= dt;
+      if (shake > 0) shake = Math.max(0, shake - dt * 1.4);
+
+      progressZ += curSpeed * dt;
+      score += curSpeed * dt * multiplier * 1.5;
+      runAnim += dt * (curSpeed * 0.65);
+
+      // Smooth lane movement
+      const targetX = LANE_X[lane];
+      playerX += (targetX - playerX) * Math.min(1, dt * 15);
+
+      // Jump physics
+      if (playerY > 0 || playerVy > 0) {
+        playerY += playerVy * dt;
+        playerVy -= 34.0 * dt;
+        if (playerY <= 0) { playerY = 0; playerVy = 0; }
       }
 
-      if (player.onGround) player.coyote = 7;
-      else if (player.coyote > 0) player.coyote--;
-
-      if (jumpBuffered > 0) jumpBuffered--;
-
-      if (jumpBuffered > 0 && player.coyote > 0) {
-        player.vy = -12.6;
-        player.onGround = false;
-        player.coyote = 0;
-        jumpBuffered = 0;
-        sfx.jump();
-        spawnParticles(player.x + player.w / 2, player.y + player.h, "#e2e8f0", 6);
-      }
-
-      player.vy = Math.min(player.vy + 0.58, 15);
-
-      player.x += player.vx;
-      if (player.x < 0) player.x = 0;
-      if (player.x + player.w > z.worldWidth) player.x = z.worldWidth - player.w;
-
-      for (const g of zoneRuntime.gates) {
-        if (!g.unlocked) {
-          const gateBox = { x: g.x - 18, y: g.y - 120, w: 36, h: 120 };
-          if (rectsOverlap(player, gateBox)) {
-            if (player.vx > 0) player.x = gateBox.x - player.w - 2;
-            else if (player.vx < 0) player.x = gateBox.x + gateBox.w + 2;
-            openGateModal(g);
-            return;
-          }
+      // Check Reading Gates
+      let activeGate = null;
+      for (const g of gates) {
+        const dz = g.z - progressZ;
+        if (!g.resolved && dz < 55 && dz > -1.0) {
+          activeGate = g;
         }
-      }
-
-      const prevBottom = player.y + player.h;
-      player.y += player.vy;
-      player.onGround = false;
-
-      for (const p of zoneRuntime.platforms) {
-        const horiz = player.x + player.w > p.x + 4 && player.x < p.x + p.w - 4;
-        if (horiz && player.vy >= 0 && prevBottom <= p.y + 12 && player.y + player.h >= p.y) {
-          player.y = p.y - player.h;
-          if (p.type === "bounce") {
-            player.vy = -16.5;
-            player.onGround = false;
-            sfx.bounce();
-            spawnParticles(player.x + player.w / 2, p.y, "#fbbf24", 10);
+        if (!g.resolved && dz <= 0.8 && dz > -2.5) {
+          g.resolved = true;
+          if (lane === g.ans) {
+            multiplier = Math.min(5, multiplier + 1);
+            score += 120 * multiplier;
+            save.coins += 5;
+            runCoins += 5;
+            boost = 1.1;
+            sfx.good();
+            flash(`¡CORRECTO! +${120 * multiplier} pts`, "#34d399");
+            spawnBurst3D(playerX, playerY + 1.2, 0, [0.1, 0.9, 0.45], 20);
+            persistSave();
           } else {
-            player.vy = 0;
-            player.onGround = true;
-            if (p.type === "moving" && p.prevX !== undefined) {
-              player.x += (p.x - p.prevX);
-            }
+            loseLife("¡Puerta equivocada!");
           }
         }
       }
 
-      if (player.y > 530) {
-        sfx.err();
-        player.x = player.respawnX;
-        player.y = player.respawnY - 60;
-        player.vx = 0;
-        player.vy = 0;
-        spawnParticles(player.x + player.w / 2, player.y + player.h / 2, "#38bdf8", 12);
-        spawnFloatingText(player.x, player.y - 20, "¡Ups! Intenta de nuevo", "#fda4af");
+      const banner = document.getElementById("reading-banner");
+      if (activeGate) {
+        banner.classList.add("active");
+        document.getElementById("reading-text").textContent = activeGate.q;
+        const pct = Math.max(0, Math.min(100, ((activeGate.z - progressZ) / 55) * 100));
+        document.getElementById("reading-bar-fill").style.width = pct + "%";
+      } else {
+        banner.classList.remove("active");
       }
 
-      for (const c of zoneRuntime.coins) {
-        if (!c.collected) {
-          const dx = (player.x + player.w / 2) - c.x;
-          const dy = (player.y + player.h / 2) - c.y;
-          if (dx * dx + dy * dy < 32 * 32) {
-            c.collected = true;
-            state.coins += 5;
-            saveState(false);
-            sfx.coin();
-            spawnParticles(c.x, c.y, "#fbbf24", 10);
-            spawnFloatingText(c.x, c.y - 16, "+5 🪙", "#fde68a");
-          }
+      // Obstacles collision
+      for (const o of obstacles) {
+        if (o.hit) continue;
+        const dz = o.z - progressZ;
+        if (Math.abs(dz) < 1.15 && Math.abs(playerX - LANE_X[o.lane]) < 1.15) {
+          if (o.type === "low" && playerY > 1.05) continue; // Jumped cleanly!
+          o.hit = true;
+          loseLife("¡Choque!");
         }
       }
 
-      for (const cp of zoneRuntime.checkpoints) {
-        if (!cp.active && Math.abs((player.x + player.w / 2) - cp.x) < 36 && Math.abs((player.y + player.h) - cp.y) < 60) {
-          cp.active = true;
-          player.respawnX = cp.x - player.w / 2;
-          player.respawnY = cp.y;
-          saveState(false);
-          sfx.unlock();
-          spawnParticles(cp.x, cp.y - 40, "#4ade80", 14);
-          spawnFloatingText(cp.x, cp.y - 55, "¡Guardado!", "#86efac");
+      // Coins collection
+      for (const c of coins3d) {
+        if (c.taken) continue;
+        const dz = c.z - progressZ;
+        if (Math.abs(dz) < 1.3 && Math.abs(playerX - LANE_X[c.lane]) < 1.2 && Math.abs((playerY + 0.8) - c.y) < 1.4) {
+          c.taken = true;
+          save.coins += 2;
+          runCoins += 2;
+          score += 25 * multiplier;
+          sfx.coin();
+          spawnBurst3D(LANE_X[c.lane], c.y, 0, [1.0, 0.82, 0.15], 8);
+          persistSave();
         }
       }
 
-      for (const b of zoneRuntime.bridges) {
-        if (!b.unlocked && Math.abs((player.x + player.w / 2) - b.signX) < 36 && Math.abs((player.y + player.h) - b.signY) < 60) {
-          openBridgeModal(b);
-          return;
-        }
-      }
+      // Particles
+      particles3d = particles3d.filter(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+        p.vy -= 18 * dt;
+        p.life -= dt;
+        return p.life > 0;
+      });
 
-      for (const ch of zoneRuntime.chests) {
-        if (!ch.opened && Math.abs((player.x + player.w / 2) - ch.x) < 38 && Math.abs((player.y + player.h) - ch.y) < 55) {
-          openChestModal(ch);
-          return;
-        }
-      }
-
-      if (Math.abs((player.x + player.w / 2) - zoneRuntime.goal.x) < 44 && Math.abs((player.y + player.h) - zoneRuntime.goal.y) < 80) {
-        if (!state.completedZones.includes(currentZoneIdx)) {
-          state.completedZones.push(currentZoneIdx);
-        }
-        if (currentZoneIdx < ZONES.length - 1) {
+      // Level complete?
+      if (progressZ >= lvl.length) {
+        if (levelIdx < LEVELS.length - 1) {
+          levelIdx++;
+          if (levelIdx > save.bestLevel) save.bestLevel = levelIdx;
+          progressZ = 0;
+          score += 300 * multiplier;
           sfx.win();
-          const nextIdx = currentZoneIdx + 1;
-          loadZone(nextIdx, false);
-          spawnFloatingText(player.x + 20, player.y - 30, `¡Nivel ${nextIdx + 1}: ${ZONES[nextIdx].name}!`, "#fde68a");
+          flash(`🚀 ¡NIVEL ${levelIdx + 1}: ${LEVELS[levelIdx].name}!`, "#fde047");
+          generateLevelObjects(levelIdx);
+          persistSave();
         } else {
-          openVictoryModal();
+          showVictoryOverlay();
         }
       }
 
-      const targetCam = Math.max(0, Math.min(z.worldWidth - viewW, player.x - viewW * 0.36));
-      cameraX += (targetCam - cameraX) * 0.12;
-
-      particles = particles.filter(pt => {
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.14;
-        pt.life--;
-        return pt.life > 0;
-      });
-      floatingTexts = floatingTexts.filter(ft => {
-        ft.y -= 0.9;
-        ft.life--;
-        return ft.life > 0;
-      });
+      updateHUD();
     }
 
-    // ==================== RENDERING ====================
-    function drawBear(x, y, w, h) {
-      const skin = SKINS.find(s => s.id === state.equippedSkin) || SKINS[0];
-      ctx.save();
-      const cx = x + w / 2;
-      const cy = y + h / 2;
-      ctx.translate(cx, cy);
-      if (player.facing === -1) ctx.scale(-1, 1);
+    function render3D() {
+      const lvl = LEVELS[levelIdx];
+      gl.clearColor(lvl.sky[0], lvl.sky[1], lvl.sky[2], 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform3fv(uFogColor, lvl.sky);
 
-      if (player.boostTimer > 0) {
-        ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
-        ctx.beginPath();
-        ctx.arc(0, 0, 30, 0, Math.PI * 2);
-        ctx.fill();
+      const aspect = canvas.width / Math.max(1, canvas.height);
+      const fov = boost > 0 ? 1.15 : 1.02;
+      const proj = mat4Perspective(fov, aspect, 0.1, 130);
+
+      const sx = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+      const sy = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+      const view = mat4LookAt(
+        [playerX * 0.45 + sx, 4.4 + playerY * 0.35 + sy, 7.2],
+        [playerX * 0.55, 1.5 + playerY * 0.4, -14],
+        [0, 1, 0]
+      );
+      const vp = mat4Mul(proj, view);
+
+      // Scrolling 3D track segments & side pillars
+      const segStart = Math.floor(progressZ / 10) * 10;
+      for (let z = segStart - 10; z < segStart + 100; z += 10) {
+        const relZ = -(z - progressZ);
+        drawBox(vp, 0, -0.25, relZ, 8.8, 0.5, 10.0, lvl.track);
+        drawBox(vp, -4.55, 0.05, relZ, 0.35, 0.4, 10.0, lvl.trim, 0, 0, null, 0.15);
+        drawBox(vp,  4.55, 0.05, relZ, 0.35, 0.4, 10.0, lvl.trim, 0, 0, null, 0.15);
+        // Lane dividers
+        drawBox(vp, -1.3, 0.02, relZ, 0.12, 0.05, 6.0, lvl.trim, 0, 0, null, 0.1);
+        drawBox(vp,  1.3, 0.02, relZ, 0.12, 0.05, 6.0, lvl.trim, 0, 0, null, 0.1);
+        // Side scenery towers
+        drawBox(vp, -8.5, 2.5, relZ, 2.2, 6.0, 2.2, lvl.trim);
+        drawBox(vp,  8.5, 2.5, relZ, 2.2, 6.0, 2.2, lvl.trim);
       }
 
-      const bob = player.onGround && Math.abs(player.vx) > 0.5 ? Math.sin(player.walkAnim) * 2.5 : 0;
-
-      ctx.fillStyle = skin.color;
-      ctx.beginPath();
-      ctx.arc(-11, -18 + bob, 7, 0, Math.PI * 2);
-      ctx.arc(11, -18 + bob, 7, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = skin.color;
-      ctx.beginPath();
-      ctx.roundRect(-16, -18 + bob, 32, 34, 10);
-      ctx.fill();
-
-      ctx.fillStyle = skin.belly;
-      ctx.beginPath();
-      ctx.roundRect(-10, -2 + bob, 20, 14, 7);
-      ctx.fill();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(5, -8 + bob, 2.8, 0, Math.PI * 2);
-      ctx.arc(-4, -8 + bob, 2.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.ellipse(2, -1 + bob, 3.5, 2.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      const footOffset = player.onGround && Math.abs(player.vx) > 0.5 ? Math.sin(player.walkAnim) * 4 : 0;
-      ctx.fillStyle = skin.color;
-      ctx.beginPath();
-      ctx.roundRect(-14, 14 + footOffset, 10, 8, 4);
-      ctx.roundRect(4, 14 - footOffset, 10, 8, 4);
-      ctx.fill();
-
-      if (skin.hat === "ninja") {
-        ctx.fillStyle = "#ef4444";
-        ctx.fillRect(-16, -15 + bob, 32, 5);
-        ctx.fillRect(-22, -15 + bob, 7, 4);
-      } else if (skin.hat === "astro") {
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, -4 + bob, 21, 0, Math.PI * 2);
-        ctx.stroke();
-      } else if (skin.hat === "pirate") {
-        ctx.fillStyle = "#0f172a";
-        ctx.beginPath();
-        ctx.moveTo(-18, -16 + bob);
-        ctx.lineTo(0, -28 + bob);
-        ctx.lineTo(18, -16 + bob);
-        ctx.closePath();
-        ctx.fill();
-      } else if (skin.hat === "robot") {
-        ctx.fillStyle = "#22d3ee";
-        ctx.fillRect(-12, -11 + bob, 24, 6);
-      } else if (skin.hat === "king") {
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.moveTo(-12, -17 + bob);
-        ctx.lineTo(-10, -28 + bob);
-        ctx.lineTo(-3, -21 + bob);
-        ctx.lineTo(0, -30 + bob);
-        ctx.lineTo(3, -21 + bob);
-        ctx.lineTo(10, -28 + bob);
-        ctx.lineTo(12, -17 + bob);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      ctx.restore();
-    }
-
-    function draw() {
-      const z = ZONES[currentZoneIdx];
-      const scaleY = viewH / 580;
-
-      const grad = ctx.createLinearGradient(0, 0, 0, viewH);
-      grad.addColorStop(0, z.skyTop);
-      grad.addColorStop(1, z.skyBottom);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, viewW, viewH);
-
-      ctx.save();
-      ctx.scale(1, scaleY);
-
-      ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-      for (let i = 0; i < 8; i++) {
-        const cx = ((i * 340 - cameraX * 0.25) % (viewW + 400));
-        const drawX = cx < -150 ? cx + viewW + 400 : cx;
-        const cy = 70 + (i % 3) * 45;
-        ctx.beginPath();
-        ctx.arc(drawX, cy, 26, 0, Math.PI * 2);
-        ctx.arc(drawX + 26, cy - 8, 32, 0, Math.PI * 2);
-        ctx.arc(drawX + 54, cy, 24, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = z.hillColor;
-      ctx.globalAlpha = 0.45;
-      for (let i = 0; i < 8; i++) {
-        const hx = i * 420 - (cameraX * 0.45) % 420;
-        ctx.beginPath();
-        ctx.arc(hx, 490, 210, Math.PI, 0);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      ctx.translate(-cameraX, 0);
-
-      ctx.fillStyle = z.hazardColor;
-      ctx.fillRect(cameraX, 515, viewW + 20, 80);
-      ctx.fillStyle = "rgba(255,255,255,0.22)";
-      for (let wx = Math.floor(cameraX / 60) * 60; wx < cameraX + viewW + 60; wx += 60) {
-        const waveY = 515 + Math.sin(tick * 0.08 + wx * 0.05) * 4;
-        ctx.fillRect(wx, waveY, 36, 5);
-      }
-
-      for (const p of zoneRuntime.platforms) {
-        if (p.type === "ground") {
-          ctx.fillStyle = z.groundColor;
-          ctx.fillRect(p.x, p.y, p.w, p.h);
-          ctx.fillStyle = z.topGrass;
-          ctx.fillRect(p.x, p.y, p.w, 14);
-        } else if (p.type === "bounce") {
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath();
-          ctx.roundRect(p.x, p.y, p.w, p.h, 8);
-          ctx.fill();
-          ctx.fillStyle = "#fef08a";
-          ctx.fillRect(p.x + 8, p.y + 3, p.w - 16, 5);
-          ctx.fillStyle = "#0f172a";
-          ctx.font = "bold 12px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("▲ SALTO", p.x + p.w / 2, p.y + 16);
-        } else if (p.type === "word") {
-          ctx.fillStyle = "#fbbf24";
-          ctx.beginPath();
-          ctx.roundRect(p.x, p.y, p.w, p.h, 8);
-          ctx.fill();
-          ctx.strokeStyle = "#78350f";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.fillStyle = "#0f172a";
-          ctx.font = "900 11px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(p.label, p.x + p.w / 2, p.y + 16);
+      // Obstacles
+      for (const o of obstacles) {
+        const relZ = -(o.z - progressZ);
+        if (relZ < -95 || relZ > 8) continue;
+        const ox = LANE_X[o.lane];
+        if (o.type === "low") {
+          drawBox(vp, ox, 0.55, relZ, 2.0, 0.9, 0.7, [0.96, 0.18, 0.28], 0, 0, null, 0.35);
         } else {
-          ctx.fillStyle = p.type === "moving" ? "#38bdf8" : "#92400e";
-          ctx.beginPath();
-          ctx.roundRect(p.x, p.y, p.w, p.h, 7);
-          ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255,0.25)";
-          ctx.fillRect(p.x + 6, p.y + 3, p.w - 12, 4);
+          drawBox(vp, ox, 1.8, relZ, 1.9, 3.6, 1.2, [0.85, 0.15, 0.22], 0, 0, null, 0.2);
         }
       }
 
-      for (const cp of zoneRuntime.checkpoints) {
-        ctx.fillStyle = "#475569";
-        ctx.fillRect(cp.x - 3, cp.y - 54, 6, 54);
-        ctx.fillStyle = cp.active ? "#10b981" : "#f43f5e";
-        ctx.beginPath();
-        ctx.moveTo(cp.x + 3, cp.y - 54);
-        ctx.lineTo(cp.x + 32, cp.y - 42);
-        ctx.lineTo(cp.x + 3, cp.y - 30);
-        ctx.closePath();
-        ctx.fill();
+      // Coins
+      for (const c of coins3d) {
+        if (c.taken) continue;
+        const relZ = -(c.z - progressZ);
+        if (relZ < -95 || relZ > 8) continue;
+        drawBox(vp, LANE_X[c.lane], c.y + Math.sin(runAnim * 0.5 + c.z) * 0.15, relZ, 0.65, 0.65, 0.2, [1.0, 0.82, 0.1], runAnim * 0.6, 0, null, 0.35);
       }
 
-      for (const b of zoneRuntime.bridges) {
-        ctx.fillStyle = "#78350f";
-        ctx.fillRect(b.signX - 4, b.signY - 46, 8, 46);
-        ctx.fillStyle = b.unlocked ? "#10b981" : "#f59e0b";
-        ctx.beginPath();
-        ctx.roundRect(b.signX - 24, b.signY - 68, 48, 30, 8);
-        ctx.fill();
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 16px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(b.unlocked ? "✓" : "📖", b.signX, b.signY - 47);
-      }
-
-      for (const g of zoneRuntime.gates) {
-        if (!g.unlocked) {
-          ctx.fillStyle = "#334155";
-          ctx.beginPath();
-          ctx.roundRect(g.x - 18, g.y - 115, 36, 115, 8);
-          ctx.fill();
-          ctx.strokeStyle = "#38bdf8";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.font = "24px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("🔒", g.x, g.y - 55);
-        } else {
-          ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
-          ctx.fillRect(g.x - 16, g.y - 110, 32, 110);
+      // 3D Reading Gates
+      for (const g of gates) {
+        const relZ = -(g.z - progressZ);
+        if (relZ < -95 || relZ > 8 || g.resolved) continue;
+        for (let l = 0; l < 3; l++) {
+          const tex = getTextTex(g.opts[l], "#0f172a", "#38bdf8");
+          drawBox(vp, LANE_X[l], 1.7, relZ, 2.3, 1.6, 0.28, [1, 1, 1], 0, 0, tex, 0.4);
+          // Gate posts
+          drawBox(vp, LANE_X[l] - 1.15, 1.5, relZ, 0.18, 3.0, 0.35, lvl.trim, 0, 0, null, 0.25);
+          drawBox(vp, LANE_X[l] + 1.15, 1.5, relZ, 0.18, 3.0, 0.35, lvl.trim, 0, 0, null, 0.25);
         }
       }
 
-      for (const ch of zoneRuntime.chests) {
-        ctx.font = "30px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(ch.opened ? "📭" : "🧰", ch.x, ch.y - 6);
-        if (!ch.opened) {
-          ctx.fillStyle = "#fde68a";
-          ctx.font = "900 11px sans-serif";
-          ctx.fillText("⚡ COFRE", ch.x, ch.y - 36);
+      // Finish Portal
+      const portalZ = -(lvl.length - progressZ);
+      if (portalZ > -95 && portalZ < 10) {
+        drawBox(vp, 0, 2.5, portalZ, 7.6, 5.0, 0.5, [0.66, 0.33, 0.97], 0, 0, null, 0.5);
+      }
+
+      // 3D Bear Player (blinks when invulnerable)
+      if (invuln <= 0 || Math.floor(invuln * 14) % 2 === 0) {
+        const sk = SKINS.find(s => s.id === save.equippedSkin) || SKINS[0];
+        const py = playerY;
+        const swing = playerY > 0.05 ? 0.5 : Math.sin(runAnim) * 0.55;
+        // Shadow
+        drawBox(vp, playerX, 0.03, 0, 1.0, 0.04, 1.0, [0.05, 0.05, 0.08]);
+        // Legs
+        drawBox(vp, playerX - 0.26, py + 0.32, 0, 0.32, 0.65, 0.36, sk.body, 0, swing);
+        drawBox(vp, playerX + 0.26, py + 0.32, 0, 0.32, 0.65, 0.36, sk.body, 0, -swing);
+        // Torso
+        drawBox(vp, playerX, py + 1.0, 0, 0.95, 0.9, 0.6, sk.body);
+        drawBox(vp, playerX, py + 1.0, -0.31, 0.55, 0.55, 0.05, sk.belly);
+        // Arms
+        drawBox(vp, playerX - 0.62, py + 1.0, 0, 0.24, 0.72, 0.28, sk.body, 0, -swing);
+        drawBox(vp, playerX + 0.62, py + 1.0, 0, 0.24, 0.72, 0.28, sk.body, 0, swing);
+        // Head & Ears
+        drawBox(vp, playerX, py + 1.78, 0, 0.88, 0.78, 0.78, sk.body);
+        drawBox(vp, playerX - 0.35, py + 2.25, 0, 0.26, 0.26, 0.2, sk.body);
+        drawBox(vp, playerX + 0.35, py + 2.25, 0, 0.26, 0.26, 0.2, sk.body);
+        if (sk.hat) {
+          drawBox(vp, playerX, py + 2.30, 0, 0.92, 0.26, 0.82, sk.hat, 0, 0, null, 0.25);
         }
       }
 
-      for (const c of zoneRuntime.coins) {
-        if (c.collected) continue;
-        const bobY = c.y + Math.sin(tick * 0.1 + c.x * 0.05) * 4;
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath();
-        ctx.arc(c.x, bobY, 12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#b45309";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        ctx.fillStyle = "#78350f";
-        ctx.font = "bold 12px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("$", c.x, bobY + 4);
+      // 3D Particles
+      for (const p of particles3d) {
+        drawBox(vp, p.x, p.y, p.z, 0.22, 0.22, 0.22, p.color, runAnim, runAnim, null, 0.45);
       }
-
-      const gx = zoneRuntime.goal.x;
-      const gy = zoneRuntime.goal.y;
-      ctx.fillStyle = "rgba(168, 85, 247, 0.35)";
-      ctx.beginPath();
-      ctx.ellipse(gx, gy - 45, 28, 45, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#e879f9";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.font = "32px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(currentZoneIdx < ZONES.length - 1 ? "🌀" : "🏆", gx, gy - 34);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px sans-serif";
-      ctx.fillText(zoneRuntime.goal.label, gx, gy - 98);
-
-      drawBear(player.x, player.y, player.w, player.h);
-
-      for (const pt of particles) {
-        ctx.globalAlpha = pt.life / pt.maxLife;
-        ctx.fillStyle = pt.color;
-        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
-      }
-      ctx.globalAlpha = 1;
-
-      for (const ft of floatingTexts) {
-        ctx.globalAlpha = Math.min(1, ft.life / 20);
-        ctx.fillStyle = ft.color;
-        ctx.font = "900 16px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(ft.text, ft.x, ft.y);
-      }
-      ctx.globalAlpha = 1;
-
-      ctx.restore();
     }
 
-    function loop() {
-      update();
-      draw();
-      requestAnimationFrame(loop);
+    function frame(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      updateGame(dt);
+      render3D();
+      requestAnimationFrame(frame);
     }
 
-    loadZone(currentZoneIdx, true);
-    loop();
+    updateHUD();
+    showMenuOverlay();
+    requestAnimationFrame(frame);
   </script>
 </body>
 </html>
