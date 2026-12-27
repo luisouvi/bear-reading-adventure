@@ -3,17 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bear Space Invaders 3D · Aventura Galáctica</title>
+  <title>Bear Space Invaders 1984 · Lectura Arcade</title>
   <style>
     :root {
-      --bg: #030510;
-      --panel: rgba(8, 12, 28, 0.88);
-      --border: rgba(56, 189, 248, 0.28);
+      --bg: #02030a;
+      --panel: rgba(8, 12, 28, 0.92);
+      --border: rgba(56, 189, 248, 0.35);
       --text: #f8fafc;
-      --amber: #f59e0b;
-      --emerald: #10b981;
-      --rose: #f43f5e;
-      --sky: #38bdf8;
     }
 
     * {
@@ -39,28 +35,22 @@
       width: 100%;
       min-height: 440px;
       height: 100dvh;
-      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #02030a;
     }
 
-    #gl-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* HUD */
+    /* Top Arcade HUD */
     #hud {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      z-index: 20;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      pointer-events: none;
+      padding: 8px 12px;
+      background: #070b19;
+      border-bottom: 2px solid #1e293b;
+      z-index: 20;
     }
 
     .hud-group {
@@ -68,131 +58,77 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      pointer-events: auto;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: var(--panel);
-      backdrop-filter: blur(8px);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 5px 10px;
+      gap: 5px;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      padding: 4px 10px;
       font-weight: 900;
       font-size: 13px;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.45);
     }
 
-    .btn {
-      cursor: pointer;
-      color: var(--text);
-      transition: transform 0.08s ease;
-    }
+    .btn { cursor: pointer; color: #f8fafc; }
+    .btn:active { transform: translateY(2px); }
+    .pill-lvl { background: #f59e0b; color: #0f172a; border-color: #fde68a; }
+    .pill-save { background: #10b981; color: #052e16; border-color: #6ee7b7; }
 
-    .btn:active { transform: translateY(3px); }
-
-    .pill-level {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #0f172a;
-      border-color: rgba(255,255,255,0.4);
-    }
-
-    .pill-save {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #052e16;
-      border-color: rgba(255,255,255,0.4);
-    }
-
-    /* Reading Wave Banner */
-    #reading-banner {
-      position: absolute;
-      top: 56px;
-      left: 50%;
-      transform: translateX(-50%) scale(0.94);
-      z-index: 25;
-      width: min(92vw, 640px);
-      background: rgba(6, 10, 26, 0.94);
-      border: 3px solid #f59e0b;
-      border-radius: 16px;
-      padding: 10px 16px;
+    /* Reading Mission Bar (always visible & central!) */
+    #mission-bar {
+      background: #0b132b;
+      border-bottom: 2px solid #38bdf8;
+      padding: 7px 14px;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.7), 0 0 24px rgba(245, 158, 11, 0.3);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 18;
     }
 
-    #reading-banner.active {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-    }
-
-    #reading-tag {
+    #mission-label {
       font-size: 11px;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: #fbbf24;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
     }
 
-    #reading-text {
-      font-size: clamp(16px, 2.5vw, 21px);
+    #mission-text {
+      font-size: clamp(14px, 2.3vw, 19px);
       font-weight: 900;
-      margin-top: 3px;
-      color: #ffffff;
+      color: #fde047;
+      margin-top: 2px;
     }
 
-    #reading-bar-track {
-      width: 100%;
-      height: 6px;
-      background: rgba(255,255,255,0.12);
-      border-radius: 999px;
-      margin-top: 8px;
+    /* Main Canvas */
+    #canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 300px;
       overflow: hidden;
     }
 
-    #reading-bar-fill {
-      height: 100%;
+    #arcade-canvas {
+      display: block;
       width: 100%;
-      background: linear-gradient(90deg, #10b981, #f59e0b, #f43f5e);
-    }
-
-    /* Bottom Bar */
-    #bottom-bar {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 15;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(6, 10, 26, 0.8);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #cbd5e1;
-      pointer-events: none;
-      white-space: nowrap;
+      height: 100%;
+      image-rendering: pixelated;
     }
 
     /* Center Flash */
     #flash-msg {
       position: absolute;
-      top: 44%;
+      top: 46%;
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 30;
-      font-size: clamp(22px, 4vw, 34px);
+      font-size: clamp(20px, 4vw, 32px);
       font-weight: 900;
-      text-shadow: 0 4px 16px rgba(0,0,0,0.85);
+      text-shadow: 0 3px 12px rgba(0,0,0,0.9);
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.18s ease, transform 0.25s ease;
+      transition: opacity 0.16s ease, transform 0.22s ease;
     }
 
     #flash-msg.show {
@@ -203,9 +139,9 @@
     /* Touch Controls */
     #touch-controls {
       position: absolute;
-      bottom: 16px;
-      left: 14px;
-      right: 14px;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
       z-index: 25;
       display: none;
       justify-content: space-between;
@@ -216,27 +152,24 @@
     .t-pad { display: flex; gap: 10px; pointer-events: auto; }
 
     .t-btn {
-      width: 58px;
-      height: 58px;
-      border-radius: 16px;
-      border: 2px solid rgba(56, 189, 248, 0.45);
-      background: rgba(6, 10, 26, 0.8);
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      background: rgba(7, 11, 25, 0.85);
       color: #fff;
       font-size: 22px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 5px 0 rgba(0,0,0,0.5);
       cursor: pointer;
     }
 
-    .t-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.5); }
-    .t-fire { width: 72px; height: 72px; background: rgba(244, 63, 94, 0.88); border-color: #fda4af; font-size: 26px; }
+    .t-fire { width: 68px; height: 68px; background: rgba(244, 63, 94, 0.9); border-color: #fda4af; }
 
     @media (hover: none) and (pointer: coarse) {
       #touch-controls { display: flex; }
-      #bottom-bar { bottom: 92px; }
     }
     #touch-controls.force-show { display: flex !important; }
 
@@ -245,8 +178,7 @@
       position: absolute;
       inset: 0;
       z-index: 40;
-      background: rgba(2, 4, 14, 0.84);
-      backdrop-filter: blur(8px);
+      background: rgba(2, 4, 12, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
@@ -257,15 +189,15 @@
 
     .card {
       width: 100%;
-      max-width: 560px;
+      max-width: 540px;
       max-height: 90dvh;
       overflow-y: auto;
       background: #0b1124;
-      border: 3px solid rgba(56, 189, 248, 0.35);
-      border-radius: 24px;
-      padding: 22px;
-      box-shadow: 0 16px 48px rgba(0,0,0,0.8);
+      border: 3px solid #38bdf8;
+      border-radius: 20px;
+      padding: 20px;
       text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.85);
     }
 
     .action-btn {
@@ -274,16 +206,14 @@
       justify-content: center;
       gap: 8px;
       border: 2px solid rgba(255,255,255,0.22);
-      border-radius: 14px;
-      padding: 11px 18px;
+      border-radius: 12px;
+      padding: 10px 18px;
       font-weight: 900;
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
-      box-shadow: 0 5px 0 rgba(0,0,0,0.4);
-      transition: transform 0.08s ease;
     }
 
-    .action-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.4); }
+    .action-btn:active:not(:disabled) { transform: translateY(2px); }
     .b-green { background: #10b981; color: #052e16; }
     .b-amber { background: #f59e0b; color: #0f172a; }
     .b-sky { background: #38bdf8; color: #082f49; }
@@ -291,30 +221,30 @@
 
     .shop-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 10px;
-      margin: 14px 0;
+      margin: 12px 0;
     }
 
     .skin-item {
       background: #141e38;
-      border: 2px solid rgba(255,255,255,0.14);
-      border-radius: 14px;
-      padding: 12px;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
       justify-content: space-between;
     }
 
-    .skin-item.equipped { border-color: #f59e0b; background: rgba(245,158,11,0.12); }
+    .skin-item.equipped { border-color: #f59e0b; }
 
     .code-input {
       width: 100%;
       background: #141e38;
       color: #e2e8f0;
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 10px;
+      border: 1px solid #475569;
+      border-radius: 8px;
       padding: 8px;
       font-family: monospace;
       font-size: 12px;
@@ -326,9 +256,9 @@
   <div id="shell">
     <div id="hud">
       <div class="hud-group">
-        <div class="pill pill-level" id="hud-level">👾 Nivel 1/13</div>
+        <div class="pill pill-lvl" id="hud-level">👾 Nivel 1/13</div>
         <div class="pill" id="hud-lives">❤️❤️❤️</div>
-        <div class="pill">⚡ <span id="hud-score">0</span> <span id="hud-mult" style="color:#fbbf24;">x1</span></div>
+        <div class="pill">⚡ <span id="hud-score">0</span> <span id="hud-mult" style="color:#fde047;">x1</span></div>
         <div class="pill">🪙 <span id="hud-coins">0</span></div>
       </div>
       <div class="hud-group">
@@ -339,160 +269,160 @@
       </div>
     </div>
 
-    <div id="reading-banner">
-      <div id="reading-tag">🎯 LEE Y DISPARA AL MARCIANITO CORRECTO</div>
-      <div id="reading-text">...</div>
-      <div id="reading-bar-track"><div id="reading-bar-fill"></div></div>
+    <div id="mission-bar">
+      <div id="mission-label">📖 MISIÓN DE LECTURA (DISPARA AL OVNI CORRECTO PARA ROMPER EL ESCUDO)</div>
+      <div id="mission-text">Pulsa DESPEGAR para comenzar</div>
     </div>
 
-    <div id="flash-msg"></div>
+    <div id="canvas-wrap">
+      <canvas id="arcade-canvas"></canvas>
+      <div id="flash-msg"></div>
 
-    <canvas id="gl-canvas"></canvas>
-
-    <div id="bottom-bar">
-      <span>⬅️ ➡️ / A D: Mover Nave</span>
-      <span>·</span>
-      <span>Espacio / ⬆️: Disparar</span>
-      <span>·</span>
-      <span id="hud-wave">Oleada 1/3</span>
-      <span>·</span>
-      <span id="hud-best" style="color:#fbbf24;">Récord: 0</span>
-    </div>
-
-    <div id="touch-controls">
-      <div class="t-pad">
-        <button class="t-btn" id="t-left">◀</button>
-        <button class="t-btn" id="t-right">▶</button>
+      <div id="touch-controls">
+        <div class="t-pad">
+          <button class="t-btn" id="t-left">◀</button>
+          <button class="t-btn" id="t-right">▶</button>
+        </div>
+        <div class="t-pad">
+          <button class="t-btn t-fire" id="t-fire">🔥</button>
+        </div>
       </div>
-      <div class="t-pad">
-        <button class="t-btn t-fire" id="t-fire">🔥</button>
-      </div>
-    </div>
 
-    <div class="overlay active" id="overlay">
-      <div class="card" id="overlay-card"></div>
+      <div class="overlay active" id="overlay">
+        <div class="card" id="overlay-card"></div>
+      </div>
     </div>
   </div>
 
   <script>
-    // ==================== SHIPS & 13 RETRO ARCADE LEVELS ====================
-    const SHIPS = [
-      { id: "classic", name: "Nave Oso", emoji: "🐻", price: 0, hull: [0.92, 0.94, 0.98], wing: [0.96, 0.45, 0.09], laser: [0.22, 0.85, 0.98] },
-      { id: "emerald", name: "Caza Esmeralda", emoji: "🛸", price: 30, hull: [0.15, 0.85, 0.55], wing: [0.08, 0.45, 0.30], laser: [0.40, 1.0, 0.60] },
-      { id: "crimson", name: "Fénix Rojo", emoji: "🚀", price: 60, hull: [0.95, 0.25, 0.30], wing: [0.98, 0.78, 0.15], laser: [1.0, 0.45, 0.25] },
-      { id: "neon", name: "Cyber Neón", emoji: "⚡", price: 100, hull: [0.15, 0.20, 0.35], wing: [0.75, 0.25, 0.98], laser: [0.85, 0.40, 1.0] },
-      { id: "gold", name: "Nave Dorada", emoji: "👑", price: 160, hull: [0.98, 0.80, 0.12], wing: [0.70, 0.35, 0.05], laser: [1.0, 0.95, 0.45] }
+    // ==================== PIXEL ART BITMAPS (CLASSIC 1980s) ====================
+    const SPRITE_SQUID = [
+      ["00011000","00111100","01111110","11011011","11111111","00100100","01011010","10100101"],
+      ["00011000","00111100","01111110","11011011","11111111","01011010","10000001","01000010"]
+    ];
+    const SPRITE_CRAB = [
+      ["00100000100","00010001000","00111111100","01101110110","11111111111","10111111101","10100000101","00011011000"],
+      ["00100000100","10010001001","10111111101","11101110111","11111111111","01111111110","00100000100","01000000010"]
+    ];
+    const SPRITE_OCTO = [
+      ["000011110000","011111111110","111111111111","111001100111","111111111111","000110011000","001101101100","110000000011"],
+      ["000011110000","011111111110","111111111111","111001100111","111111111111","001110011100","011001100110","001100001100"]
+    ];
+    const SPRITE_SHIP = [
+      "000001100000",
+      "000011110000",
+      "000111111000",
+      "011110011110",
+      "111111111111",
+      "111111111111",
+      "101111111101",
+      "100011110001"
     ];
 
+    const SHIPS = [
+      { id: "classic", name: "Caza Oso 84", emoji: "🚀", price: 0, color: "#38bdf8", laser: "#fde047" },
+      { id: "emerald", name: "Halcón Verde", emoji: "🛸", price: 30, color: "#4ade80", laser: "#86efac" },
+      { id: "crimson", name: "Fénix Rojo", emoji: "🔥", price: 60, color: "#fb7185", laser: "#fda4af" },
+      { id: "gold", name: "Nave Dorada", emoji: "👑", price: 120, color: "#facc15", laser: "#fef08a" }
+    ];
+
+    // 13 Progressive Levels (reading integrated in EVERY wave!)
     const LEVELS = [
       {
-        name: "Órbita de Miel", alienSpeed: 2.2, fireRate: 2.3, readSpeed: 0.75,
-        theme: [0.08, 0.65, 0.95],
-        readingWaves: [
-          { q: "Para apagar el fuego disparas al...", opts: ["AGUA", "LAVA", "ROCA"], ans: 0 },
-          { q: "Dispara a la palabra exacta: PUENTE", opts: ["FUENTE", "PUENTE", "DIENTE"], ans: 1 }
+        name: "Sector Miel", speed: 42, fireInterval: 1.6,
+        challenges: [
+          { q: "Dispara al OVNI con lo que apaga el fuego:", opts: ["AGUA", "LAVA", "ROCA"], ans: 0 },
+          { q: "Dispara al animal que fabrica miel:", opts: ["RANA", "ABEJA", "NUBE"], ans: 1 }
         ]
       },
       {
-        name: "Cinturón de Lava", alienSpeed: 2.5, fireRate: 2.1, readSpeed: 0.8,
-        theme: [0.96, 0.45, 0.09],
-        readingWaves: [
-          { q: "En una cueva oscura necesitas una...", opts: ["MANZANA", "LINTERNA", "SILLA"], ans: 1 },
+        name: "Cueva de Lava", speed: 48, fireInterval: 1.45,
+        challenges: [
+          { q: "Para iluminar una cueva oscura usas:", opts: ["MANZANA", "LINTERNA", "SILLA"], ans: 1 },
           { q: "Dispara a la palabra exacta: TESORO", opts: ["TORERO", "TEATRO", "TESORO"], ans: 2 }
         ]
       },
       {
-        name: "Nebulosa Azul", alienSpeed: 2.8, fireRate: 1.9, readSpeed: 0.85,
-        theme: [0.22, 0.74, 0.97],
-        readingWaves: [
-          { q: "Para volar hasta la luna usas un...", opts: ["COHETE", "ZAPATO", "RELOJ"], ans: 0 },
+        name: "Nubes Altas", speed: 54, fireInterval: 1.35,
+        challenges: [
+          { q: "Para viajar hasta la Luna usas un:", opts: ["COHETE", "ZAPATO", "RELOJ"], ans: 0 },
           { q: "Dispara a la palabra exacta: CAMPEÓN", opts: ["CAMIÓN", "CANCIÓN", "CAMPEÓN"], ans: 2 }
         ]
       },
       {
-        name: "Sector Pirata", alienSpeed: 3.1, fireRate: 1.8, readSpeed: 0.9,
-        theme: [0.98, 0.80, 0.15],
-        readingWaves: [
+        name: "Isla Pirata", speed: 60, fireInterval: 1.25,
+        challenges: [
           { q: "¿Qué instrumento señala siempre el Norte?", opts: ["BRÚJULA", "TAMBOR", "GORRA"], ans: 0 },
-          { q: "Dispara a la palabra exacta: PIRATA", opts: ["PIÑATA", "PIRATA", "PIRAÑA"], ans: 1 }
+          { q: "Para cavar en la arena usas una:", opts: ["CUCHARA", "PALA", "PEINE"], ans: 1 }
         ]
       },
       {
-        name: "Cometa Helado", alienSpeed: 3.4, fireRate: 1.7, readSpeed: 0.95,
-        theme: [0.55, 0.90, 1.0],
-        readingWaves: [
-          { q: "Cuando hace mucho frío te pones un...", opts: ["ABRIGO", "GAFAS", "CHANCLAS"], ans: 0 },
+        name: "Cometa Helado", speed: 66, fireInterval: 1.15,
+        challenges: [
+          { q: "Cuando hace mucho frío te pones un:", opts: ["ABRIGO", "GAFAS", "CHANCLAS"], ans: 0 },
           { q: "Dispara a la palabra exacta: GLACIAR", opts: ["GRACIAS", "GLACIAR", "GRANIZO"], ans: 1 }
         ]
       },
       {
-        name: "Planeta Arena", alienSpeed: 3.7, fireRate: 1.6, readSpeed: 1.0,
-        theme: [0.96, 0.62, 0.04],
-        readingWaves: [
-          { q: "Para ver letras muy pequeñas usas una...", opts: ["LUPA", "ESCOBA", "SILBATO"], ans: 0 },
+        name: "Templo Arena", speed: 72, fireInterval: 1.05,
+        challenges: [
+          { q: "Para ver letras muy pequeñas usas:", opts: ["LUPA", "ESCOBA", "SILBATO"], ans: 0 },
           { q: "Dispara a la palabra exacta: PIRÁMIDE", opts: ["PINTURA", "PIRÁMIDE", "PIZARRA"], ans: 1 }
         ]
       },
       {
-        name: "Galaxia Esmeralda", alienSpeed: 4.0, fireRate: 1.5, readSpeed: 1.05,
-        theme: [0.16, 0.85, 0.45],
-        readingWaves: [
+        name: "Bosque Mágico", speed: 78, fireInterval: 0.98,
+        challenges: [
           { q: "Vuelo con el viento y tengo cola de hilo:", opts: ["COMETA", "TREN", "TORTUGA"], ans: 0 },
-          { q: "Dispara a la palabra exacta: HECHIZO", opts: ["HERMOSO", "HECHIZO", "HIERBA"], ans: 1 }
+          { q: "Fruta amarilla muy ácida:", opts: ["SANDÍA", "PLÁTANO", "LIMÓN"], ans: 2 }
         ]
       },
       {
-        name: "Flota Fantasma", alienSpeed: 4.3, fireRate: 1.4, readSpeed: 1.1,
-        theme: [0.64, 0.72, 0.85],
-        readingWaves: [
-          { q: "Animal marino que tiene ocho tentáculos:", opts: ["ÁGUILA", "CABALLO", "PULPO"], ans: 2 },
+        name: "Flota Fantasma", speed: 84, fireInterval: 0.92,
+        challenges: [
+          { q: "Animal marino con ocho tentáculos:", opts: ["ÁGUILA", "CABALLO", "PULPO"], ans: 2 },
           { q: "Dispara a la palabra exacta: TORMENTA", opts: ["TORTUGA", "TORMENTA", "TORNILLO"], ans: 1 }
         ]
       },
       {
-        name: "Asteroide Jurásico", alienSpeed: 4.6, fireRate: 1.3, readSpeed: 1.15,
-        theme: [0.52, 0.85, 0.12],
-        readingWaves: [
-          { q: "El Diplodocus solo se alimenta de...", opts: ["HOJAS", "FILETES", "HUESOS"], ans: 0 },
-          { q: "Dispara a la palabra exacta: DINOSAURIO", opts: ["DICCIONARIO", "DINOSAURIO", "DESIERTO"], ans: 1 }
+        name: "Valle Jurásico", speed: 90, fireInterval: 0.86,
+        challenges: [
+          { q: "El Diplodocus solo se alimenta de:", opts: ["HOJAS", "FILETES", "HUESOS"], ans: 0 },
+          { q: "Señal que avisa de peligro con sonido:", opts: ["ALMOHADA", "LÁPIZ", "ALARMA"], ans: 2 }
         ]
       },
       {
-        name: "Estación Alfa", alienSpeed: 4.9, fireRate: 1.2, readSpeed: 1.2,
-        theme: [0.38, 0.65, 0.98],
-        readingWaves: [
-          { q: "Sirve para observar planetas lejanos:", opts: ["TELESCOPIO", "PARAGUAS", "RADIO"], ans: 0 },
+        name: "Estación Alfa", speed: 96, fireInterval: 0.80,
+        challenges: [
+          { q: "Aparato para observar planetas lejanos:", opts: ["TELESCOPIO", "PARAGUAS", "RADIO"], ans: 0 },
           { q: "Dispara a la palabra exacta: ASTRONAUTA", opts: ["ASTRONOMÍA", "ASTRONAUTA", "AUTOMÓVIL"], ans: 1 }
         ]
       },
       {
-        name: "Sector CyberBlox", alienSpeed: 5.2, fireRate: 1.1, readSpeed: 1.25,
-        theme: [0.13, 0.83, 0.93],
-        readingWaves: [
-          { q: "Para escribir rápido en el ordenador usas:", opts: ["MALETA", "TECLADO", "TIJERA"], ans: 1 },
+        name: "Ciudad Cyber", speed: 102, fireInterval: 0.74,
+        challenges: [
+          { q: "Sirve para escribir en el ordenador:", opts: ["MALETA", "TECLADO", "TIJERA"], ans: 1 },
           { q: "Dispara a la palabra exacta: VELOCIDAD", opts: ["VERDADERO", "VENTILADOR", "VELOCIDAD"], ans: 2 }
         ]
       },
       {
-        name: "Nido del Dragón", alienSpeed: 5.5, fireRate: 1.0, readSpeed: 1.3,
-        theme: [0.98, 0.25, 0.25],
-        readingWaves: [
+        name: "Volcán Dragón", speed: 108, fireInterval: 0.68,
+        challenges: [
           { q: "Apaga un fuego pequeño al instante:", opts: ["REGALO", "EXTINTOR", "FLAUTA"], ans: 1 },
           { q: "Dispara a la palabra exacta: RELÁMPAGO", opts: ["RELÁMBAGO", "RELÁMPAGO", "RELOJERO"], ans: 1 }
         ]
       },
       {
-        name: "Fortaleza Suprema", alienSpeed: 5.8, fireRate: 0.92, readSpeed: 1.35,
-        theme: [0.80, 0.40, 0.98],
-        readingWaves: [
+        name: "Castillo Final", speed: 115, fireInterval: 0.62,
+        challenges: [
           { q: "Tengo hojas sin ser árbol y lomo sin ser animal:", opts: ["LIBRO", "ZAPATO", "NUBE"], ans: 0 },
-          { q: "Si lees 2 páginas por minuto en 5 minutos:", opts: ["7 PÁGS", "10 PÁGS", "3 PÁGS"], ans: 1 }
+          { q: "Si lees 2 págs por minuto en 5 minutos:", opts: ["7 PÁGS", "10 PÁGS", "3 PÁGS"], ans: 1 }
         ]
       }
     ];
 
-    // ==================== SAVE STATE ====================
-    const SAVE_KEY = "bear_invaders_3d_v1";
+    // ==================== SAVE SYSTEM ====================
+    const SAVE_KEY = "bear_invaders_1984_v1";
     const DEFAULT_SAVE = {
       highScore: 0,
       coins: 0,
@@ -516,9 +446,9 @@
       updateHUD();
     }
 
-    // ==================== AUDIO (80s ARCADE SYNTH) ====================
+    // ==================== 80s RETRO AUDIO ====================
     let audioCtx = null;
-    function tone(freq, dur = 0.08, type = "square", delay = 0, vol = 0.09) {
+    function tone(freq, dur = 0.08, type = "square", delay = 0, vol = 0.07) {
       if (!save.soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -527,8 +457,8 @@
         const g = audioCtx.createGain();
         o.type = type;
         o.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-        if (type === "square" && freq > 500) {
-          o.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + delay + dur);
+        if (type === "square" && freq > 400) {
+          o.frequency.exponentialRampToValueAtTime(160, audioCtx.currentTime + delay + dur);
         }
         g.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
         g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
@@ -539,273 +469,116 @@
     }
 
     const sfx = {
-      laser: () => tone(760, 0.09, "square", 0, 0.07),
-      boom: () => { tone(140, 0.14, "sawtooth", 0, 0.12); tone(90, 0.18, "triangle", 0.04, 0.1); },
-      coin: () => { tone(987, 0.06, "triangle", 0, 0.12); tone(1318, 0.12, "triangle", 0.05, 0.12); },
-      good: () => { tone(523, 0.08, "triangle"); tone(659, 0.08, "triangle", 0.08); tone(880, 0.16, "triangle", 0.16); },
-      hit: () => { tone(150, 0.22, "sawtooth", 0, 0.15); },
-      over: () => { [330, 262, 196, 130].forEach((f, i) => tone(f, 0.18, "sawtooth", i * 0.12, 0.12)); },
-      win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.15, "triangle", i * 0.1, 0.12)); }
+      laser: () => tone(780, 0.08, "square", 0, 0.06),
+      boom: () => { tone(160, 0.12, "sawtooth", 0, 0.1); tone(95, 0.15, "triangle", 0.03, 0.08); },
+      good: () => { tone(523, 0.07, "triangle"); tone(659, 0.07, "triangle", 0.07); tone(880, 0.14, "triangle", 0.14); },
+      hit: () => tone(130, 0.22, "sawtooth", 0, 0.14),
+      over: () => [330, 262, 196, 130].forEach((f, i) => tone(f, 0.16, "sawtooth", i * 0.11, 0.1)),
+      win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.14, "triangle", i * 0.09, 0.1))
     };
 
-    // ==================== WEBGL 3D ENGINE ====================
-    const canvas = document.getElementById("gl-canvas");
-    const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+    // ==================== CANVAS & GAME STATE ====================
+    const canvas = document.getElementById("arcade-canvas");
+    const ctx = canvas.getContext("2d");
+    let W = 800, H = 500;
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth;
-      const h = Math.max(window.innerHeight, 440);
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      const wrap = document.getElementById("canvas-wrap");
+      W = wrap.clientWidth || 800;
+      H = wrap.clientHeight || 400;
+      canvas.width = W;
+      canvas.height = H;
     }
     window.addEventListener("resize", resize);
     resize();
 
-    const VS = `
-      attribute vec3 aPos;
-      attribute vec3 aNorm;
-      attribute vec2 aUv;
-      uniform mat4 uMVP;
-      uniform mat4 uModel;
-      varying vec3 vNorm;
-      varying vec2 vUv;
-      void main() {
-        vNorm = mat3(uModel) * aNorm;
-        vUv = aUv;
-        gl_Position = uMVP * vec4(aPos, 1.0);
-      }
-    `;
-
-    const FS = `
-      precision mediump float;
-      varying vec3 vNorm;
-      varying vec2 vUv;
-      uniform vec3 uColor;
-      uniform float uUseTex;
-      uniform sampler2D uTex;
-      uniform float uEmissive;
-      void main() {
-        vec3 n = normalize(vNorm);
-        vec3 lightDir = normalize(vec3(0.3, 0.8, 0.6));
-        float diff = max(dot(n, lightDir), 0.0);
-        float light = 0.45 + 0.55 * diff + uEmissive;
-        vec3 base = uUseTex > 0.5 ? texture2D(uTex, vUv).rgb : uColor;
-        gl_FragColor = vec4(base * light, 1.0);
-      }
-    `;
-
-    function compile(type, src) {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      return s;
-    }
-
-    const prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
-    gl.enable(gl.DEPTH_TEST);
-
-    const cubeVerts = new Float32Array([
-      -0.5,-0.5, 0.5,  0,0,1,  0,1,   0.5,-0.5, 0.5,  0,0,1,  1,1,   0.5, 0.5, 0.5,  0,0,1,  1,0,
-      -0.5,-0.5, 0.5,  0,0,1,  0,1,   0.5, 0.5, 0.5,  0,0,1,  1,0,  -0.5, 0.5, 0.5,  0,0,1,  0,0,
-       0.5,-0.5,-0.5,  0,0,-1, 0,1,  -0.5,-0.5,-0.5,  0,0,-1, 1,1,  -0.5, 0.5,-0.5,  0,0,-1, 1,0,
-       0.5,-0.5,-0.5,  0,0,-1, 0,1,  -0.5, 0.5,-0.5,  0,0,-1, 1,0,   0.5, 0.5,-0.5,  0,0,-1, 0,0,
-      -0.5, 0.5, 0.5,  0,1,0,  0,1,   0.5, 0.5, 0.5,  0,1,0,  1,1,   0.5, 0.5,-0.5,  0,1,0,  1,0,
-      -0.5, 0.5, 0.5,  0,1,0,  0,1,   0.5, 0.5,-0.5,  0,1,0,  1,0,  -0.5, 0.5,-0.5,  0,1,0,  0,0,
-      -0.5,-0.5,-0.5,  0,-1,0, 0,1,   0.5,-0.5,-0.5,  0,-1,0, 1,1,   0.5,-0.5, 0.5,  0,-1,0, 1,0,
-      -0.5,-0.5,-0.5,  0,-1,0, 0,1,   0.5,-0.5, 0.5,  0,-1,0, 1,0,  -0.5,-0.5, 0.5,  0,-1,0, 0,0,
-       0.5,-0.5, 0.5,  1,0,0,  0,1,   0.5,-0.5,-0.5,  1,0,0,  1,1,   0.5, 0.5,-0.5,  1,0,0,  1,0,
-       0.5,-0.5, 0.5,  1,0,0,  0,1,   0.5, 0.5,-0.5,  1,0,0,  1,0,   0.5, 0.5, 0.5,  1,0,0,  0,0,
-      -0.5,-0.5,-0.5, -1,0,0,  0,1,  -0.5,-0.5, 0.5, -1,0,0,  1,1,  -0.5, 0.5, 0.5, -1,0,0,  1,0,
-      -0.5,-0.5,-0.5, -1,0,0,  0,1,  -0.5, 0.5, 0.5, -1,0,0,  1,0,  -0.5, 0.5,-0.5, -1,0,0,  0,0
-    ]);
-
-    const vbo = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-    gl.bufferData(gl.ARRAY_BUFFER, cubeVerts, gl.STATIC_DRAW);
-
-    const stride = 32;
-    const locPos = gl.getAttribLocation(prog, "aPos");
-    const locNorm = gl.getAttribLocation(prog, "aNorm");
-    const locUv = gl.getAttribLocation(prog, "aUv");
-    gl.enableVertexAttribArray(locPos); gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, stride, 0);
-    gl.enableVertexAttribArray(locNorm); gl.vertexAttribPointer(locNorm, 3, gl.FLOAT, false, stride, 12);
-    gl.enableVertexAttribArray(locUv); gl.vertexAttribPointer(locUv, 2, gl.FLOAT, false, stride, 24);
-
-    const uMVP = gl.getUniformLocation(prog, "uMVP");
-    const uModel = gl.getUniformLocation(prog, "uModel");
-    const uColor = gl.getUniformLocation(prog, "uColor");
-    const uUseTex = gl.getUniformLocation(prog, "uUseTex");
-    const uEmissive = gl.getUniformLocation(prog, "uEmissive");
-
-    function mat4Perspective(fov, aspect, near, far) {
-      const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
-      return new Float32Array([f / aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
-    }
-
-    function mat4Mul(a, b) {
-      const out = new Float32Array(16);
-      for (let i = 0; i < 4; i++) {
-        for (let j = 0; j < 4; j++) {
-          out[j*4+i] = a[i]*b[j*4] + a[4+i]*b[j*4+1] + a[8+i]*b[j*4+2] + a[12+i]*b[j*4+3];
-        }
-      }
-      return out;
-    }
-
-    function mat4LookAt(eye, target, up) {
-      let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
-      let l = Math.hypot(zx, zy, zz) || 1; zx/=l; zy/=l; zz/=l;
-      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
-      l = Math.hypot(xx, xy, xz) || 1; xx/=l; xy/=l; xz/=l;
-      const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
-      return new Float32Array([
-        xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
-        -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
-        -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
-        -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
-      ]);
-    }
-
-    function mat4Model(x, y, z, sx, sy, sz, ry = 0, rz = 0) {
-      const cy = Math.cos(ry), syr = Math.sin(ry);
-      const cz = Math.cos(rz), szr = Math.sin(rz);
-      return new Float32Array([
-        cy*cz*sx, szr*sx, -syr*cz*sx, 0,
-        -cy*szr*sy, cz*sy, syr*szr*sy, 0,
-        syr*sz, 0, cy*sz, 0,
-        x, y, z, 1
-      ]);
-    }
-
-    const texCache = new Map();
-    function getSignTex(label) {
-      if (texCache.has(label)) return texCache.get(label);
-      const c = document.createElement("canvas");
-      c.width = 256; c.height = 128;
-      const g = c.getContext("2d");
-      g.fillStyle = "#091026";
-      g.fillRect(0, 0, 256, 128);
-      g.strokeStyle = "#f59e0b";
-      g.lineWidth = 10;
-      g.strokeRect(5, 5, 246, 118);
-      g.fillStyle = "#ffffff";
-      g.font = "900 34px 'Segoe UI', sans-serif";
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillText(label, 128, 66, 224);
-
-      const tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      texCache.set(label, tex);
-      return tex;
-    }
-
-    // ==================== GAMEPLAY STATE ====================
-    const ARENA_HALF_W = 8.2;
-    const SHIP_Z = 7.5;
-    const READ_X = [-5.2, 0, 5.2];
-
     let gameState = "menu"; // menu | playing | paused | gameover | victory
     let levelIdx = 0;
-    let waveIdx = 0; // 0: arcade, 1: read1, 2: arcade2, 3: read2
+    let waveSub = 0; // 0 or 1 (2 challenges per level)
     let lives = 3;
     let score = 0;
-    let multiplier = 1;
+    let mult = 1;
     let runCoins = 0;
 
-    let shipX = 0;
-    let shipTilt = 0;
-    let fireCooldown = 0;
+    let shipX = 400;
+    let fireCd = 0;
     let invuln = 0;
-    let shake = 0;
-    let animTick = 0;
+    let animFrame = 0;
+    let animClock = 0;
 
-    let aliens = [];       // { x, z, hp, alive, color, kind }
+    let aliens = [];      // Classic 80s grid of 32 aliens (4x8)
     let alienDir = 1;
-    let alienFireTimer = 1.5;
-    let readingWave = null; // { q, opts, ans, z, maxZ, resolved }
-    let bullets = [];      // { x, z, vz, fromPlayer }
-    let drops = [];        // { x, z }
-    let particles = [];    // { x, y, z, vx, vy, vz, life, color }
-    let stars = Array.from({ length: 80 }, () => ({
-      x: (Math.random() - 0.5) * 44,
-      y: Math.random() * 14 - 4,
-      z: -Math.random() * 45 - 2
+    let alienFireCd = 1.4;
+    let wordUfos = [];    // 3 Word UFOs hovering at top (must read & shoot the right one!)
+    let currentChallenge = null;
+    let shieldActive = true; // Word UFOs unlock when you clear front row OR you can shoot them directly through gaps!
+    let bullets = [];
+    let coins = [];
+    let particles = [];
+    let stars = Array.from({ length: 75 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      s: Math.random() < 0.3 ? 2 : 1,
+      sp: 0.04 + Math.random() * 0.09
     }));
 
-    function spawnArcadeWave() {
+    function spawnWave() {
       const lvl = LEVELS[levelIdx];
+      currentChallenge = lvl.challenges[waveSub];
+      document.getElementById("mission-text").textContent = currentChallenge.q;
+
+      // 3 Word UFOs across the top
+      wordUfos = currentChallenge.opts.map((word, idx) => ({
+        x: W * (0.22 + idx * 0.28),
+        y: 44,
+        w: Math.min(130, W * 0.24),
+        h: 34,
+        word,
+        idx,
+        alive: true
+      }));
+
+      // Classic 4 rows x 8 columns = 32 pixel aliens!
       aliens = [];
-      readingWave = null;
       alienDir = 1;
-      const rows = Math.min(4, 2 + Math.floor(levelIdx / 4));
-      const cols = 6;
+      const cols = 8;
+      const rows = 4;
+      const spacingX = Math.min(54, (W * 0.72) / cols);
+      const startX = (W - (cols - 1) * spacingX) / 2;
+      const rowColors = ["#f43f5e", "#f59e0b", "#4ade80", "#38bdf8"];
+      const rowSprites = [SPRITE_SQUID, SPRITE_CRAB, SPRITE_CRAB, SPRITE_OCTO];
+
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           aliens.push({
-            x: (c - (cols - 1) / 2) * 2.3,
-            z: -16 - r * 2.6,
-            alive: true,
-            color: r === 0 ? lvl.theme : [0.96, 0.35, 0.55],
-            kind: r % 2
+            x: startX + c * spacingX,
+            y: 105 + r * 36,
+            w: 28,
+            h: 22,
+            color: rowColors[r],
+            sprite: rowSprites[r],
+            alive: true
           });
         }
       }
-      document.getElementById("reading-banner").classList.remove("active");
-    }
-
-    function spawnReadingWave(rwIndex) {
-      const lvl = LEVELS[levelIdx];
-      const rw = lvl.readingWaves[rwIndex];
-      aliens = [];
-      bullets = bullets.filter(b => b.fromPlayer);
-      readingWave = {
-        q: rw.q,
-        opts: rw.opts,
-        ans: rw.ans,
-        z: -17.0,
-        startZ: -17.0,
-        resolved: false
-      };
-      document.getElementById("reading-banner").classList.add("active");
-      document.getElementById("reading-text").textContent = rw.q;
-    }
-
-    function startWave(wIdx) {
-      waveIdx = wIdx;
-      if (wIdx === 0) spawnArcadeWave();
-      else if (wIdx === 1) spawnReadingWave(0);
-      else if (wIdx === 2) spawnArcadeWave();
-      else if (wIdx === 3) spawnReadingWave(1);
-      updateHUD();
+      bullets = [];
     }
 
     function startNewRun() {
       levelIdx = 0;
+      waveSub = 0;
       lives = 3;
       score = 0;
-      multiplier = 1;
+      mult = 1;
       runCoins = 0;
-      shipX = 0;
+      shipX = W / 2;
       invuln = 0;
-      shake = 0;
-      bullets = [];
-      drops = [];
+      coins = [];
       particles = [];
       gameState = "playing";
       document.getElementById("overlay").classList.remove("active");
-      startWave(0);
+      spawnWave();
+      updateHUD();
     }
 
     function updateHUD() {
@@ -813,44 +586,36 @@
       document.getElementById("hud-level").textContent = `👾 Nivel ${levelIdx + 1}/13 · ${lvl.name}`;
       document.getElementById("hud-lives").textContent = lives > 0 ? "❤️".repeat(lives) : "💀 0";
       document.getElementById("hud-score").textContent = Math.floor(score);
-      document.getElementById("hud-mult").textContent = `x${multiplier}`;
+      document.getElementById("hud-mult").textContent = `x${mult}`;
       document.getElementById("hud-coins").textContent = save.coins;
-      document.getElementById("hud-wave").textContent = `Oleada ${waveIdx + 1}/4`;
-      document.getElementById("hud-best").textContent = `Récord: ${save.highScore}`;
       document.getElementById("btn-sound").textContent = save.soundOn ? "🔊" : "🔇";
     }
 
-    function flash(msg, color = "#fde68a") {
+    function flash(msg, color = "#fde047") {
       const el = document.getElementById("flash-msg");
       el.textContent = msg;
       el.style.color = color;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 950);
+      el._t = setTimeout(() => el.classList.remove("show"), 900);
     }
 
-    function burst(x, y, z, color, count = 12) {
+    function spawnBoom(x, y, color, count = 14) {
       for (let i = 0; i < count; i++) {
-        particles.push({
-          x, y, z,
-          vx: (Math.random() - 0.5) * 9,
-          vy: (Math.random() - 0.2) * 7,
-          vz: (Math.random() - 0.5) * 9,
-          life: 0.55 + Math.random() * 0.35,
-          color
-        });
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const sp = 50 + Math.random() * 140;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, color });
       }
     }
 
     function loseLife(reason) {
       if (invuln > 0 || gameState !== "playing") return;
       lives--;
-      multiplier = 1;
+      mult = 1;
       invuln = 1.6;
-      shake = 0.45;
       sfx.hit();
       flash(reason + " (-1 ❤️)", "#fb7185");
-      burst(shipX, 0.5, SHIP_Z, [1.0, 0.25, 0.35], 18);
+      spawnBoom(shipX, H - 34, "#fb7185", 18);
       updateHUD();
 
       if (lives <= 0) {
@@ -858,7 +623,7 @@
         sfx.over();
         if (score > save.highScore) save.highScore = Math.floor(score);
         persistSave();
-        showGameOverOverlay();
+        showGameOver();
       }
     }
 
@@ -901,73 +666,68 @@
     const overlay = document.getElementById("overlay");
     const card = document.getElementById("overlay-card");
 
-    function showMenuOverlay() {
+    function showMenu() {
       gameState = "menu";
       overlay.classList.add("active");
-      document.getElementById("reading-banner").classList.remove("active");
       card.innerHTML = `
-        <div style="font-size:52px;">🚀👾🐻</div>
-        <h1 style="margin:6px 0; font-size:26px; font-weight:900;">BEAR SPACE INVADERS 3D</h1>
-        <p style="color:#cbd5e1; font-size:15px; line-height:1.5; margin:8px 0 16px;">
-          Estilo clásico de los 80 en <strong>3D</strong>: pilota tu nave, esquiva disparos y destruye las oleadas de marcianitos a un ritmo cómodo.<br>
-          En las oleadas de lectura, <strong>lee la pregunta y dispara al marcianito correcto</strong>.<br>
-          <span style="color:#fb7185; font-weight:800;">⚠️ Tienes 3 vidas: si las pierdes, se acaba la partida.</span>
+        <div style="font-size:48px;">👾🚀🐻</div>
+        <h1 style="margin:6px 0; font-size:24px; font-weight:900;">BEAR SPACE INVADERS 1984</h1>
+        <p style="color:#cbd5e1; font-size:14px; line-height:1.5; margin:8px 0 16px;">
+          Auténtico arcade de los 80: destruye las <strong>32 naves marcianitas</strong> y abre paso para disparar al <strong>OVNI con la respuesta correcta</strong> de la misión de lectura.<br>
+          <span style="color:#fb7185; font-weight:800;">⚠️ Si pierdes las 3 vidas, es Game Over y vuelves al Nivel 1.</span>
         </p>
-        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
           <div class="pill">🏆 Récord: ${save.highScore}</div>
           <div class="pill">🪙 Monedas: ${save.coins}</div>
           <div class="pill">🗺️ Mejor Nivel: ${save.bestLevel + 1}/13</div>
         </div>
         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-          <button class="action-btn b-green" id="m-play">▶ ¡DESPEGAR!</button>
+          <button class="action-btn b-green" id="m-play">▶ ¡JUGAR!</button>
           <button class="action-btn b-amber" id="m-shop">🚀 Naves</button>
-          <button class="action-btn b-dark" id="m-save">💾 Guardar / Código</button>
+          <button class="action-btn b-dark" id="m-save">💾 Guardar</button>
         </div>
       `;
       document.getElementById("m-play").onclick = startNewRun;
-      document.getElementById("m-shop").onclick = () => showShopOverlay(showMenuOverlay);
-      document.getElementById("m-save").onclick = () => showSaveOverlay(showMenuOverlay);
+      document.getElementById("m-shop").onclick = () => showShop(showMenu);
+      document.getElementById("m-save").onclick = () => showSave(showMenu);
     }
 
-    function showGameOverOverlay() {
+    function showGameOver() {
       overlay.classList.add("active");
-      document.getElementById("reading-banner").classList.remove("active");
       card.innerHTML = `
-        <div style="font-size:54px;">💥🛸</div>
-        <h2 style="margin:6px 0; font-size:28px; color:#fb7185; font-weight:900;">¡GAME OVER!</h2>
-        <p style="color:#cbd5e1; font-size:15px; margin:8px 0 16px;">
-          Tu nave fue destruida en el <strong>Nivel ${levelIdx + 1} (${LEVELS[levelIdx].name})</strong>.<br>
-          No puedes continuar: empieza una nueva misión espacial.
+        <div style="font-size:50px;">💀👾</div>
+        <h2 style="margin:6px 0; font-size:28px; color:#fb7185; font-weight:900;">GAME OVER</h2>
+        <p style="color:#cbd5e1; font-size:14px; margin:8px 0 16px;">
+          Te quedaste sin vidas en el <strong>Nivel ${levelIdx + 1} (${LEVELS[levelIdx].name})</strong>.
         </p>
-        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
           <div class="pill">⚡ Puntos: ${Math.floor(score)}</div>
           <div class="pill">🏆 Récord: ${save.highScore}</div>
           <div class="pill">🪙 +${runCoins}</div>
         </div>
         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-          <button class="action-btn b-green" id="go-retry">🔄 Nueva Misión (Nivel 1)</button>
+          <button class="action-btn b-green" id="go-retry">🔄 Nueva Partida (Nivel 1)</button>
           <button class="action-btn b-amber" id="go-shop">🚀 Naves</button>
         </div>
       `;
       document.getElementById("go-retry").onclick = startNewRun;
-      document.getElementById("go-shop").onclick = () => showShopOverlay(showGameOverOverlay);
+      document.getElementById("go-shop").onclick = () => showShop(showGameOver);
     }
 
-    function showVictoryOverlay() {
+    function showVictory() {
       gameState = "victory";
       sfx.win();
       if (score > save.highScore) save.highScore = Math.floor(score);
       save.bestLevel = 12;
       persistSave();
       overlay.classList.add("active");
-      document.getElementById("reading-banner").classList.remove("active");
       card.innerHTML = `
-        <div style="font-size:58px;">🏆🚀👑</div>
-        <h2 style="margin:6px 0; font-size:26px; color:#fde047; font-weight:900;">¡GALAXIA SALVADA!</h2>
-        <p style="color:#cbd5e1; font-size:15px; margin:8px 0 16px;">
-          Has completado los 13 niveles galácticos leyendo y disparando con precisión.
+        <div style="font-size:54px;">🏆🚀👑</div>
+        <h2 style="margin:6px 0; font-size:26px; color:#fde047; font-weight:900;">¡GALAXIA LIBERADA!</h2>
+        <p style="color:#cbd5e1; font-size:14px; margin:8px 0 16px;">
+          Has superado los 13 niveles arcade leyendo y disparando con puntería.
         </p>
-        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
           <div class="pill">⚡ Puntos: ${Math.floor(score)}</div>
           <div class="pill">❤️ Vidas: ${lives}</div>
         </div>
@@ -976,7 +736,7 @@
       document.getElementById("v-again").onclick = startNewRun;
     }
 
-    function showShopOverlay(onBack) {
+    function showShop(onBack) {
       const wasPlaying = gameState === "playing";
       if (wasPlaying) gameState = "paused";
       overlay.classList.add("active");
@@ -990,18 +750,18 @@
               const ok = save.coins >= s.price;
               return `
                 <div class="skin-item ${eq ? "equipped" : ""}">
-                  <div style="font-size:32px;">${s.emoji}</div>
-                  <div style="font-weight:900; font-size:14px;">${s.name}</div>
-                  ${eq ? `<button class="action-btn b-amber" disabled style="padding:7px; font-size:12px;">✅ Equipada</button>`
-                    : owned ? `<button class="action-btn b-sky s-eq" data-id="${s.id}" style="padding:7px; font-size:12px;">Equipar</button>`
-                    : `<button class="action-btn ${ok ? "b-green" : "b-dark"} s-buy" data-id="${s.id}" ${ok ? "" : "disabled"} style="padding:7px; font-size:12px;">🪙 ${s.price}</button>`}
+                  <div style="font-size:30px;">${s.emoji}</div>
+                  <div style="font-weight:900; font-size:13px;">${s.name}</div>
+                  ${eq ? `<button class="action-btn b-amber" disabled style="padding:6px; font-size:12px;">✅ Equipada</button>`
+                    : owned ? `<button class="action-btn b-sky s-eq" data-id="${s.id}" style="padding:6px; font-size:12px;">Equipar</button>`
+                    : `<button class="action-btn ${ok ? "b-green" : "b-dark"} s-buy" data-id="${s.id}" ${ok ? "" : "disabled"} style="padding:6px; font-size:12px;">🪙 ${s.price}</button>`}
                 </div>
               `;
             }).join("")}
           </div>
           <button class="action-btn b-dark" id="s-back">⬅ Volver</button>
         `;
-        card.querySelectorAll(".s-eq").forEach(b => b.onclick = () => { save.equippedSkin = b.dataset.id; persistSave(); sfx.coin(); render(); });
+        card.querySelectorAll(".s-eq").forEach(b => b.onclick = () => { save.equippedSkin = b.dataset.id; persistSave(); render(); });
         card.querySelectorAll(".s-buy").forEach(b => b.onclick = () => {
           const sk = SHIPS.find(x => x.id === b.dataset.id);
           if (sk && save.coins >= sk.price) {
@@ -1019,7 +779,7 @@
       render();
     }
 
-    function showSaveOverlay(onBack) {
+    function showSave(onBack) {
       const wasPlaying = gameState === "playing";
       if (wasPlaying) gameState = "paused";
       overlay.classList.add("active");
@@ -1028,7 +788,7 @@
       card.innerHTML = `
         <h2 style="margin:0 0 8px;">💾 Guardar Progreso</h2>
         <p style="color:#94a3b8; font-size:13px; margin:0 0 10px;">
-          Tu récord (${save.highScore}), monedas (${save.coins}) y naves se guardan automáticamente.
+          Récord (${save.highScore}), monedas (${save.coins}) y naves guardados en este navegador.
         </p>
         <input class="code-input" id="sv-code" value="${code}" />
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:14px;">
@@ -1058,117 +818,88 @@
       };
     }
 
-    document.getElementById("btn-shop").onclick = () => showShopOverlay(showMenuOverlay);
-    document.getElementById("btn-save").onclick = () => showSaveOverlay(showMenuOverlay);
+    document.getElementById("btn-shop").onclick = () => showShop(showMenu);
+    document.getElementById("btn-save").onclick = () => showSave(showMenu);
 
-    // ==================== UPDATE & 3D RENDER ====================
-    let lastTime = performance.now();
-
-    function drawBox(vp, x, y, z, sx, sy, sz, color, ry = 0, rz = 0, tex = null, emissive = 0.0) {
-      const m = mat4Model(x, y, z, sx, sy, sz, ry, rz);
-      gl.uniformMatrix4fv(uMVP, false, mat4Mul(vp, m));
-      gl.uniformMatrix4fv(uModel, false, m);
-      gl.uniform3fv(uColor, color);
-      gl.uniform1f(uEmissive, emissive);
-      if (tex) {
-        gl.uniform1f(uUseTex, 1.0);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-      } else {
-        gl.uniform1f(uUseTex, 0.0);
+    // ==================== UPDATE & 80s PIXEL RENDER ====================
+    function drawPixelSprite(bitmap, cx, cy, scale, color) {
+      const rows = bitmap.length;
+      const cols = bitmap[0].length;
+      const startX = cx - (cols * scale) / 2;
+      const startY = cy - (rows * scale) / 2;
+      ctx.fillStyle = color;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (bitmap[r][c] === "1") {
+            ctx.fillRect(Math.floor(startX + c * scale), Math.floor(startY + r * scale), Math.ceil(scale), Math.ceil(scale));
+          }
+        }
       }
-      gl.drawArrays(gl.TRIANGLES, 0, 36);
     }
 
-    function updateGame(dt) {
-      animTick += dt * 4;
+    let lastTime = performance.now();
 
-      // Scroll 3D stars gently
+    function update(dt) {
+      animClock += dt;
+      if (animClock > 0.45) {
+        animClock = 0;
+        animFrame = 1 - animFrame;
+      }
+
       for (const s of stars) {
-        s.z += dt * (gameState === "playing" ? 11 : 4);
-        if (s.z > 10) {
-          s.z = -46;
-          s.x = (Math.random() - 0.5) * 44;
-        }
+        s.y += s.sp * dt;
+        if (s.y > 1) { s.y = 0; s.x = Math.random(); }
       }
 
       if (gameState !== "playing") return;
 
       const lvl = LEVELS[levelIdx];
       if (invuln > 0) invuln -= dt;
-      if (shake > 0) shake = Math.max(0, shake - dt * 1.4);
-      if (fireCooldown > 0) fireCooldown -= dt;
+      if (fireCd > 0) fireCd -= dt;
 
-      // Ship movement (comfortable, responsive)
-      const moveSpeed = 11.5;
-      if (keys.left) {
-        shipX = Math.max(-ARENA_HALF_W, shipX - moveSpeed * dt);
-        shipTilt = 0.28;
-      } else if (keys.right) {
-        shipX = Math.min(ARENA_HALF_W, shipX + moveSpeed * dt);
-        shipTilt = -0.28;
-      } else {
-        shipTilt *= 0.82;
-      }
+      // Ship movement
+      const shipSpeed = Math.max(260, W * 0.48);
+      if (keys.left) shipX = Math.max(28, shipX - shipSpeed * dt);
+      if (keys.right) shipX = Math.min(W - 28, shipX + shipSpeed * dt);
 
-      // Fire laser
-      if (keys.fire && fireCooldown <= 0) {
-        fireCooldown = 0.24;
-        bullets.push({ x: shipX, z: SHIP_Z - 1.1, vz: -28, fromPlayer: true });
+      if (keys.fire && fireCd <= 0) {
+        fireCd = 0.24;
+        bullets.push({ x: shipX, y: H - 46, vy: -520, fromPlayer: true });
         sfx.laser();
       }
 
-      // Update Bullets
-      for (const b of bullets) {
-        b.z += b.vz * dt;
+      // Move Bullets
+      for (const b of bullets) b.y += b.vy * dt;
+      bullets = bullets.filter(b => b.y > -20 && b.y < H + 20);
+
+      // Move Classic Alien Grid
+      let hitEdge = false;
+      for (const a of aliens) {
+        if (!a.alive) continue;
+        a.x += alienDir * lvl.speed * dt;
+        if (a.x < 26 || a.x > W - 26) hitEdge = true;
       }
-      bullets = bullets.filter(b => b.z > -28 && b.z < 12);
-
-      // Update Arcade Aliens
-      if (aliens.length > 0) {
-        let hitEdge = false;
+      if (hitEdge) {
+        alienDir *= -1;
         for (const a of aliens) {
-          if (!a.alive) continue;
-          a.x += alienDir * lvl.alienSpeed * dt;
-          if (Math.abs(a.x) > ARENA_HALF_W) hitEdge = true;
-        }
-        if (hitEdge) {
-          alienDir *= -1;
-          for (const a of aliens) {
-            if (a.alive) a.z += 1.05;
-          }
-        }
-
-        // Alien firing
-        alienFireTimer -= dt;
-        if (alienFireTimer <= 0) {
-          alienFireTimer = lvl.fireRate;
-          const living = aliens.filter(a => a.alive);
-          if (living.length > 0) {
-            const shooter = living[Math.floor(Math.random() * living.length)];
-            bullets.push({ x: shooter.x, z: shooter.z + 0.8, vz: 10.5 + levelIdx * 0.4, fromPlayer: false });
-          }
-        }
-
-        // Check if aliens reached ship line
-        for (const a of aliens) {
-          if (a.alive && a.z >= SHIP_Z - 1.2) {
-            a.alive = false;
-            loseLife("¡Invasión alienígena!");
+          if (a.alive) {
+            a.y += 14;
+            if (a.y >= H - 56) {
+              a.alive = false;
+              loseLife("¡Los marcianitos han llegado!");
+            }
           }
         }
       }
 
-      // Update Reading Wave (slow, readable descent!)
-      if (readingWave && !readingWave.resolved) {
-        readingWave.z += lvl.readSpeed * dt;
-        const pct = Math.max(0, Math.min(100, ((SHIP_Z - 1.5 - readingWave.z) / (SHIP_Z - 1.5 - readingWave.startZ)) * 100));
-        document.getElementById("reading-bar-fill").style.width = pct + "%";
-
-        if (readingWave.z >= SHIP_Z - 1.5) {
-          readingWave.resolved = true;
-          document.getElementById("reading-banner").classList.remove("active");
-          loseLife("¡Se acabó el tiempo de lectura!");
-          setTimeout(() => { if (gameState === "playing") advanceWave(); }, 600);
+      // Alien Firing
+      alienFireCd -= dt;
+      if (alienFireCd <= 0) {
+        alienFireCd = lvl.fireInterval;
+        const living = aliens.filter(a => a.alive);
+        if (living.length > 0) {
+          const sh = living[Math.floor(Math.random() * living.length)];
+          bullets.push({ x: sh.x, y: sh.y + 12, vy: 210 + levelIdx * 10, fromPlayer: false });
         }
       }
 
@@ -1176,186 +907,174 @@
       for (const b of bullets) {
         if (b.dead) continue;
         if (b.fromPlayer) {
-          // Hit arcade alien
+          // 1) Hit normal pixel alien
           for (const a of aliens) {
-            if (a.alive && Math.abs(b.x - a.x) < 1.05 && Math.abs(b.z - a.z) < 1.05) {
+            if (a.alive && Math.abs(b.x - a.x) < 16 && Math.abs(b.y - a.y) < 14) {
               a.alive = false;
               b.dead = true;
-              score += 50 * multiplier;
+              score += 25 * mult;
               sfx.boom();
-              burst(a.x, 0.6, a.z, a.color, 12);
-              if (Math.random() < 0.35) drops.push({ x: a.x, z: a.z });
+              spawnBoom(a.x, a.y, a.color, 10);
+              if (Math.random() < 0.25) coins.push({ x: a.x, y: a.y });
               break;
             }
           }
-          // Hit reading target
-          if (!b.dead && readingWave && !readingWave.resolved && Math.abs(b.z - readingWave.z) < 1.2) {
-            for (let l = 0; l < 3; l++) {
-              if (Math.abs(b.x - READ_X[l]) < 2.0) {
+          // 2) Hit Word UFO at top!
+          if (!b.dead) {
+            for (const u of wordUfos) {
+              if (u.alive && Math.abs(b.x - u.x) < u.w / 2 && Math.abs(b.y - u.y) < u.h / 2) {
                 b.dead = true;
-                readingWave.resolved = true;
-                document.getElementById("reading-banner").classList.remove("active");
-                if (l === readingWave.ans) {
-                  multiplier = Math.min(5, multiplier + 1);
-                  score += 150 * multiplier;
-                  save.coins += 6;
-                  runCoins += 6;
+                if (u.idx === currentChallenge.ans) {
+                  // Correct reading shot! Destroys ALL remaining aliens in wave + advances!
+                  u.alive = false;
+                  mult = Math.min(5, mult + 1);
+                  score += 200 * mult;
+                  save.coins += 8;
+                  runCoins += 8;
                   sfx.good();
-                  flash(`¡CORRECTO! +${150 * multiplier} pts`, "#34d399");
-                  burst(READ_X[l], 0.8, readingWave.z, [0.1, 0.9, 0.45], 20);
+                  flash(`¡CORRECTO! +${200 * mult} pts`, "#4ade80");
+                  spawnBoom(u.x, u.y, "#4ade80", 24);
+                  aliens.forEach(a => {
+                    if (a.alive) { a.alive = false; spawnBoom(a.x, a.y, a.color, 6); }
+                  });
                   persistSave();
+                  setTimeout(() => { if (gameState === "playing") nextWave(); }, 650);
                 } else {
-                  loseLife("¡Marcianito equivocado!");
+                  u.alive = false;
+                  spawnBoom(u.x, u.y, "#f43f5e", 16);
+                  loseLife("¡Palabra equivocada!");
                 }
-                setTimeout(() => { if (gameState === "playing") advanceWave(); }, 650);
                 break;
               }
             }
           }
         } else {
-          // Alien shot hits player
-          if (Math.abs(b.x - shipX) < 1.15 && Math.abs(b.z - SHIP_Z) < 1.0) {
+          // Alien shot hits ship
+          if (Math.abs(b.x - shipX) < 18 && Math.abs(b.y - (H - 30)) < 14) {
             b.dead = true;
-            loseLife("¡Impacto láser!");
+            loseLife("¡Disparo enemigo!");
           }
         }
       }
       bullets = bullets.filter(b => !b.dead);
 
-      // Drops (coins)
-      for (const d of drops) {
-        d.z += 6.5 * dt;
-        if (Math.abs(d.x - shipX) < 1.3 && Math.abs(d.z - SHIP_Z) < 1.2) {
-          d.taken = true;
-          save.coins += 3;
-          runCoins += 3;
-          score += 30 * multiplier;
-          sfx.coin();
+      // Coins falling
+      for (const c of coins) {
+        c.y += 130 * dt;
+        if (Math.abs(c.x - shipX) < 22 && Math.abs(c.y - (H - 30)) < 20) {
+          c.taken = true;
+          save.coins += 2;
+          runCoins += 2;
+          score += 30 * mult;
+          sfx.good();
           persistSave();
         }
       }
-      drops = drops.filter(d => !d.taken && d.z < 11);
+      coins = coins.filter(c => !c.taken && c.y < H + 20);
 
       // Particles
       particles = particles.filter(p => {
-        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-        p.vy -= 14 * dt; p.life -= dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
         return p.life > 0;
       });
 
-      // Check arcade wave cleared
-      if (!readingWave && aliens.length > 0 && aliens.every(a => !a.alive)) {
-        advanceWave();
+      // If player destroyed all 32 aliens without hitting the right UFO yet, remind them!
+      if (aliens.length > 0 && aliens.every(a => !a.alive) && wordUfos.some(u => u.idx === currentChallenge.ans && u.alive)) {
+        // Aliens cleared -> UFOs are wide open to shoot the right word!
       }
 
       updateHUD();
     }
 
-    function advanceWave() {
-      if (waveIdx < 3) {
-        startWave(waveIdx + 1);
+    function nextWave() {
+      if (waveSub === 0) {
+        waveSub = 1;
+        spawnWave();
+      } else if (levelIdx < LEVELS.length - 1) {
+        levelIdx++;
+        waveSub = 0;
+        if (levelIdx > save.bestLevel) save.bestLevel = levelIdx;
+        score += 250 * mult;
+        sfx.win();
+        flash(`🚀 ¡NIVEL ${levelIdx + 1}: ${LEVELS[levelIdx].name}!`, "#fde047");
+        persistSave();
+        spawnWave();
       } else {
-        if (levelIdx < LEVELS.length - 1) {
-          levelIdx++;
-          if (levelIdx > save.bestLevel) save.bestLevel = levelIdx;
-          score += 250 * multiplier;
-          sfx.win();
-          flash(`🚀 ¡NIVEL ${levelIdx + 1}: ${LEVELS[levelIdx].name}!`, "#fde047");
-          persistSave();
-          startWave(0);
-        } else {
-          showVictoryOverlay();
-        }
+        showVictory();
       }
     }
 
-    function render3D() {
-      gl.clearColor(0.02, 0.03, 0.09, 1.0);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    function draw() {
+      ctx.fillStyle = "#02030a";
+      ctx.fillRect(0, 0, W, H);
 
-      const aspect = canvas.width / Math.max(1, canvas.height);
-      const proj = mat4Perspective(0.95, aspect, 0.1, 100);
-      const sx = shake > 0 ? (Math.random() - 0.5) * shake : 0;
-      const sy = shake > 0 ? (Math.random() - 0.5) * shake : 0;
-      const view = mat4LookAt([sx, 11.5 + sy, 17.5], [0, 0, -4.0], [0, 1, 0]);
-      const vp = mat4Mul(proj, view);
-
-      // 3D Starfield
+      // Twinkling 80s Starfield
       for (const s of stars) {
-        drawBox(vp, s.x, s.y - 3, s.z, 0.16, 0.16, 0.5, [0.75, 0.88, 1.0], 0, 0, null, 0.6);
+        ctx.fillStyle = s.s === 2 ? "#94a3b8" : "#475569";
+        ctx.fillRect(Math.floor(s.x * W), Math.floor(s.y * H), s.s, s.s);
       }
 
-      // Arena Neon Side Rails
-      const lvl = LEVELS[levelIdx];
-      drawBox(vp, -ARENA_HALF_W - 1.3, 0, -4, 0.25, 0.25, 30, lvl.theme, 0, 0, null, 0.45);
-      drawBox(vp,  ARENA_HALF_W + 1.3, 0, -4, 0.25, 0.25, 30, lvl.theme, 0, 0, null, 0.45);
+      // Word UFOs at top
+      for (const u of wordUfos) {
+        if (!u.alive) continue;
+        ctx.fillStyle = "#0f172a";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.fillRect(u.x - u.w / 2, u.y - u.h / 2, u.w, u.h);
+        ctx.strokeRect(u.x - u.w / 2, u.y - u.h / 2, u.w, u.h);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "900 14px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(u.word, u.x, u.y + 1, u.w - 10);
+      }
 
-      // Arcade Aliens (3D pixel-invader shapes)
+      // Classic Pixel Aliens (32 crisp invaders!)
       for (const a of aliens) {
         if (!a.alive) continue;
-        const bob = Math.sin(animTick + a.x) * 0.12;
-        drawBox(vp, a.x, 0.6 + bob, a.z, 1.2, 0.7, 0.8, a.color, 0, 0, null, 0.25);
-        drawBox(vp, a.x - 0.55, 0.95 + bob, a.z, 0.3, 0.3, 0.4, a.color, 0, 0, null, 0.25);
-        drawBox(vp, a.x + 0.55, 0.95 + bob, a.z, 0.3, 0.3, 0.4, a.color, 0, 0, null, 0.25);
-        // Glowing eyes
-        drawBox(vp, a.x - 0.28, 0.65 + bob, a.z + 0.42, 0.2, 0.2, 0.1, [1, 1, 1], 0, 0, null, 0.7);
-        drawBox(vp, a.x + 0.28, 0.65 + bob, a.z + 0.42, 0.2, 0.2, 0.1, [1, 1, 1], 0, 0, null, 0.7);
-      }
-
-      // Reading Wave Aliens with 3D Word Signs
-      if (readingWave && !readingWave.resolved) {
-        for (let l = 0; l < 3; l++) {
-          const rx = READ_X[l];
-          const rz = readingWave.z;
-          const tex = getSignTex(readingWave.opts[l]);
-          drawBox(vp, rx, 1.0, rz, 3.6, 1.8, 0.35, [1, 1, 1], 0, 0, tex, 0.45);
-          // Alien saucer above sign
-          drawBox(vp, rx, 2.25, rz, 1.6, 0.55, 0.9, [0.96, 0.35, 0.55], 0, 0, null, 0.35);
-        }
+        drawPixelSprite(a.sprite[animFrame], a.x, a.y, 2.5, a.color);
       }
 
       // Bullets
       const sk = SHIPS.find(s => s.id === save.equippedSkin) || SHIPS[0];
       for (const b of bullets) {
-        const col = b.fromPlayer ? sk.laser : [1.0, 0.22, 0.35];
-        drawBox(vp, b.x, 0.55, b.z, 0.22, 0.22, 0.9, col, 0, 0, null, 0.7);
+        ctx.fillStyle = b.fromPlayer ? sk.laser : "#fb7185";
+        ctx.fillRect(Math.floor(b.x - 2), Math.floor(b.y - 7), 4, 14);
       }
 
-      // Coin Drops
-      for (const d of drops) {
-        drawBox(vp, d.x, 0.55, d.z, 0.65, 0.65, 0.2, [1.0, 0.84, 0.12], animTick, 0, null, 0.45);
+      // Coins
+      for (const c of coins) {
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 7, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      // Player 3D Bear Starfighter
+      // Player Pixel Ship
       if (invuln <= 0 || Math.floor(invuln * 14) % 2 === 0) {
-        // Hull & Nose
-        drawBox(vp, shipX, 0.5, SHIP_Z, 0.85, 0.55, 1.8, sk.hull, 0, shipTilt);
-        // Wings
-        drawBox(vp, shipX, 0.42, SHIP_Z + 0.3, 2.4, 0.18, 0.85, sk.wing, 0, shipTilt);
-        // Bear Cockpit
-        drawBox(vp, shipX, 0.95, SHIP_Z + 0.1, 0.6, 0.5, 0.6, [0.58, 0.27, 0.08], 0, shipTilt);
-        // Twin Thrusters
-        drawBox(vp, shipX - 0.55, 0.45, SHIP_Z + 0.95, 0.24, 0.24, 0.35, [0.2, 0.85, 1.0], 0, 0, null, 0.8);
-        drawBox(vp, shipX + 0.55, 0.45, SHIP_Z + 0.95, 0.24, 0.24, 0.35, [0.2, 0.85, 1.0], 0, 0, null, 0.8);
+        drawPixelSprite(SPRITE_SHIP, shipX, H - 30, 3, sk.color);
       }
 
-      // Explosions
+      // Particles
       for (const p of particles) {
-        drawBox(vp, p.x, p.y, p.z, 0.26, 0.26, 0.26, p.color, animTick, animTick, null, 0.6);
+        ctx.globalAlpha = Math.max(0, p.life / 0.45);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
       }
+      ctx.globalAlpha = 1;
     }
 
-    function frame(now) {
+    function loop(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-      updateGame(dt);
-      render3D();
-      requestAnimationFrame(frame);
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
     }
 
     updateHUD();
-    showMenuOverlay();
-    requestAnimationFrame(frame);
+    showMenu();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
