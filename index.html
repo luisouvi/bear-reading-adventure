@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bear Reading Rush 3D</title>
+  <title>Bear Space Invaders 3D · Aventura Galáctica</title>
   <style>
     :root {
-      --bg: #050816;
-      --panel: rgba(9, 14, 32, 0.84);
-      --border: rgba(255, 255, 255, 0.18);
+      --bg: #030510;
+      --panel: rgba(8, 12, 28, 0.88);
+      --border: rgba(56, 189, 248, 0.28);
       --text: #f8fafc;
       --amber: #f59e0b;
       --emerald: #10b981;
@@ -82,7 +82,7 @@
       padding: 5px 10px;
       font-weight: 900;
       font-size: 13px;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.45);
     }
 
     .btn {
@@ -105,23 +105,23 @@
       border-color: rgba(255,255,255,0.4);
     }
 
-    /* Real-time Reading Prompt Banner (appears while running!) */
+    /* Reading Wave Banner */
     #reading-banner {
       position: absolute;
-      top: 58px;
+      top: 56px;
       left: 50%;
-      transform: translateX(-50%) scale(0.92);
+      transform: translateX(-50%) scale(0.94);
       z-index: 25;
-      width: min(92vw, 620px);
-      background: rgba(9, 14, 32, 0.92);
-      border: 3px solid #38bdf8;
-      border-radius: 18px;
+      width: min(92vw, 640px);
+      background: rgba(6, 10, 26, 0.94);
+      border: 3px solid #f59e0b;
+      border-radius: 16px;
       padding: 10px 16px;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 24px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7), 0 0 24px rgba(245, 158, 11, 0.3);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
     #reading-banner.active {
@@ -134,15 +134,14 @@
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.09em;
-      color: #38bdf8;
+      color: #fbbf24;
     }
 
     #reading-text {
-      font-size: clamp(16px, 2.6vw, 22px);
+      font-size: clamp(16px, 2.5vw, 21px);
       font-weight: 900;
       margin-top: 3px;
       color: #ffffff;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
     }
 
     #reading-bar-track {
@@ -157,10 +156,10 @@
     #reading-bar-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #38bdf8, #f59e0b, #f43f5e);
+      background: linear-gradient(90deg, #10b981, #f59e0b, #f43f5e);
     }
 
-    /* Level Progress & Speed */
+    /* Bottom Bar */
     #bottom-bar {
       position: absolute;
       bottom: 10px;
@@ -169,8 +168,8 @@
       z-index: 15;
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: rgba(9, 14, 32, 0.78);
+      gap: 10px;
+      background: rgba(6, 10, 26, 0.8);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 6px 14px;
@@ -181,16 +180,16 @@
       white-space: nowrap;
     }
 
-    /* Feedback flash */
+    /* Center Flash */
     #flash-msg {
       position: absolute;
-      top: 42%;
+      top: 44%;
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 30;
       font-size: clamp(22px, 4vw, 34px);
       font-weight: 900;
-      text-shadow: 0 4px 14px rgba(0,0,0,0.8);
+      text-shadow: 0 4px 16px rgba(0,0,0,0.85);
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.18s ease, transform 0.25s ease;
@@ -214,30 +213,26 @@
       pointer-events: none;
     }
 
-    .t-pad {
-      display: flex;
-      gap: 10px;
-      pointer-events: auto;
-    }
+    .t-pad { display: flex; gap: 10px; pointer-events: auto; }
 
     .t-btn {
       width: 58px;
       height: 58px;
       border-radius: 16px;
-      border: 2px solid rgba(255,255,255,0.3);
-      background: rgba(9, 14, 32, 0.75);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      background: rgba(6, 10, 26, 0.8);
       color: #fff;
       font-size: 22px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 5px 0 rgba(0,0,0,0.45);
+      box-shadow: 0 5px 0 rgba(0,0,0,0.5);
       cursor: pointer;
     }
 
-    .t-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.45); }
-    .t-jump { width: 68px; height: 68px; background: rgba(16,185,129,0.85); color: #052e16; }
+    .t-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+    .t-fire { width: 72px; height: 72px; background: rgba(244, 63, 94, 0.88); border-color: #fda4af; font-size: 26px; }
 
     @media (hover: none) and (pointer: coarse) {
       #touch-controls { display: flex; }
@@ -245,12 +240,12 @@
     }
     #touch-controls.force-show { display: flex !important; }
 
-    /* Overlays (Start, Game Over, Shop, Save, Victory) */
+    /* Overlays */
     .overlay {
       position: absolute;
       inset: 0;
       z-index: 40;
-      background: rgba(2, 6, 23, 0.82);
+      background: rgba(2, 4, 14, 0.84);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -265,11 +260,11 @@
       max-width: 560px;
       max-height: 90dvh;
       overflow-y: auto;
-      background: #0f172a;
-      border: 3px solid rgba(255,255,255,0.2);
+      background: #0b1124;
+      border: 3px solid rgba(56, 189, 248, 0.35);
       border-radius: 24px;
       padding: 22px;
-      box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.8);
       text-align: center;
     }
 
@@ -280,19 +275,18 @@
       gap: 8px;
       border: 2px solid rgba(255,255,255,0.22);
       border-radius: 14px;
-      padding: 12px 20px;
+      padding: 11px 18px;
       font-weight: 900;
       font-size: 15px;
       cursor: pointer;
-      box-shadow: 0 5px 0 rgba(0,0,0,0.35);
+      box-shadow: 0 5px 0 rgba(0,0,0,0.4);
       transition: transform 0.08s ease;
     }
 
-    .action-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+    .action-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.4); }
     .b-green { background: #10b981; color: #052e16; }
     .b-amber { background: #f59e0b; color: #0f172a; }
     .b-sky { background: #38bdf8; color: #082f49; }
-    .b-rose { background: #f43f5e; color: #fff; }
     .b-dark { background: #334155; color: #f8fafc; }
 
     .shop-grid {
@@ -300,11 +294,10 @@
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin: 14px 0;
-      text-align: center;
     }
 
     .skin-item {
-      background: #1e293b;
+      background: #141e38;
       border: 2px solid rgba(255,255,255,0.14);
       border-radius: 14px;
       padding: 12px;
@@ -318,7 +311,7 @@
 
     .code-input {
       width: 100%;
-      background: #1e293b;
+      background: #141e38;
       color: #e2e8f0;
       border: 1px solid rgba(255,255,255,0.2);
       border-radius: 10px;
@@ -333,21 +326,21 @@
   <div id="shell">
     <div id="hud">
       <div class="hud-group">
-        <div class="pill pill-level" id="hud-level">🌲 Nivel 1/13</div>
+        <div class="pill pill-level" id="hud-level">👾 Nivel 1/13</div>
         <div class="pill" id="hud-lives">❤️❤️❤️</div>
         <div class="pill">⚡ <span id="hud-score">0</span> <span id="hud-mult" style="color:#fbbf24;">x1</span></div>
         <div class="pill">🪙 <span id="hud-coins">0</span></div>
       </div>
       <div class="hud-group">
         <button class="pill btn pill-save" id="btn-save">💾 Guardar</button>
-        <button class="pill btn" id="btn-shop">🐻 Trajes</button>
+        <button class="pill btn" id="btn-shop">🚀 Naves</button>
         <button class="pill btn" id="btn-touch">🎮</button>
         <button class="pill btn" id="btn-sound">🔊</button>
       </div>
     </div>
 
     <div id="reading-banner">
-      <div id="reading-tag">📖 LEE RÁPIDO Y ELIGE EL CARRIL CORRECTO</div>
+      <div id="reading-tag">🎯 LEE Y DISPARA AL MARCIANITO CORRECTO</div>
       <div id="reading-text">...</div>
       <div id="reading-bar-track"><div id="reading-bar-fill"></div></div>
     </div>
@@ -357,11 +350,11 @@
     <canvas id="gl-canvas"></canvas>
 
     <div id="bottom-bar">
-      <span>⬅️ ➡️ / A D: Carril</span>
+      <span>⬅️ ➡️ / A D: Mover Nave</span>
       <span>·</span>
-      <span>⬆️ / Espacio: Saltar</span>
+      <span>Espacio / ⬆️: Disparar</span>
       <span>·</span>
-      <span id="hud-dist">Meta: 0%</span>
+      <span id="hud-wave">Oleada 1/3</span>
       <span>·</span>
       <span id="hud-best" style="color:#fbbf24;">Récord: 0</span>
     </div>
@@ -372,7 +365,7 @@
         <button class="t-btn" id="t-right">▶</button>
       </div>
       <div class="t-pad">
-        <button class="t-btn t-jump" id="t-jump">⬆</button>
+        <button class="t-btn t-fire" id="t-fire">🔥</button>
       </div>
     </div>
 
@@ -382,138 +375,124 @@
   </div>
 
   <script>
-    // ==================== SKINS & 13 PROGRESSIVE 3D LEVELS ====================
-    const SKINS = [
-      { id: "classic", name: "Oso Clásico", emoji: "🐻", price: 0, body: [0.58, 0.27, 0.08], belly: [0.99, 0.9, 0.54], hat: null },
-      { id: "ninja", name: "Oso Ninja", emoji: "🥷", price: 30, body: [0.12, 0.16, 0.24], belly: [0.58, 0.64, 0.72], hat: [0.94, 0.27, 0.27] },
-      { id: "astro", name: "Oso Astro", emoji: "🧑‍🚀", price: 60, body: [0.88, 0.91, 0.95], belly: [0.22, 0.74, 0.97], hat: [0.22, 0.74, 0.97] },
-      { id: "pirate", name: "Oso Pirata", emoji: "🏴‍☠️", price: 90, body: [0.47, 0.21, 0.06], belly: [0.99, 0.95, 0.78], hat: [0.08, 0.08, 0.12] },
-      { id: "robot", name: "Oso Cyber", emoji: "🤖", price: 130, body: [0.28, 0.34, 0.42], belly: [0.13, 0.83, 0.93], hat: [0.13, 0.83, 0.93] },
-      { id: "king", name: "Oso Rey", emoji: "👑", price: 180, body: [0.71, 0.33, 0.04], belly: [0.99, 0.94, 0.54], hat: [0.98, 0.8, 0.08] }
+    // ==================== SHIPS & 13 RETRO ARCADE LEVELS ====================
+    const SHIPS = [
+      { id: "classic", name: "Nave Oso", emoji: "🐻", price: 0, hull: [0.92, 0.94, 0.98], wing: [0.96, 0.45, 0.09], laser: [0.22, 0.85, 0.98] },
+      { id: "emerald", name: "Caza Esmeralda", emoji: "🛸", price: 30, hull: [0.15, 0.85, 0.55], wing: [0.08, 0.45, 0.30], laser: [0.40, 1.0, 0.60] },
+      { id: "crimson", name: "Fénix Rojo", emoji: "🚀", price: 60, hull: [0.95, 0.25, 0.30], wing: [0.98, 0.78, 0.15], laser: [1.0, 0.45, 0.25] },
+      { id: "neon", name: "Cyber Neón", emoji: "⚡", price: 100, hull: [0.15, 0.20, 0.35], wing: [0.75, 0.25, 0.98], laser: [0.85, 0.40, 1.0] },
+      { id: "gold", name: "Nave Dorada", emoji: "👑", price: 160, hull: [0.98, 0.80, 0.12], wing: [0.70, 0.35, 0.05], laser: [1.0, 0.95, 0.45] }
     ];
 
     const LEVELS = [
       {
-        name: "Bosque de Miel", speed: 15.5, length: 260,
-        sky: [0.06, 0.52, 0.88], track: [0.11, 0.45, 0.22], trim: [0.29, 0.87, 0.5],
-        prompts: [
-          { q: "Para apagar el fuego necesitas...", opts: ["AGUA", "LAVA", "ROCA"], ans: 0 },
-          { q: "El animal que da miel es la...", opts: ["RANA", "ABEJA", "NUBE"], ans: 1 },
-          { q: "Toca la palabra exacta: PUENTE", opts: ["FUENTE", "PUENTE", "DIENTE"], ans: 1 }
+        name: "Órbita de Miel", alienSpeed: 2.2, fireRate: 2.3, readSpeed: 0.75,
+        theme: [0.08, 0.65, 0.95],
+        readingWaves: [
+          { q: "Para apagar el fuego disparas al...", opts: ["AGUA", "LAVA", "ROCA"], ans: 0 },
+          { q: "Dispara a la palabra exacta: PUENTE", opts: ["FUENTE", "PUENTE", "DIENTE"], ans: 1 }
         ]
       },
       {
-        name: "Cueva de Lava", speed: 17.0, length: 280,
-        sky: [0.15, 0.06, 0.28], track: [0.22, 0.24, 0.32], trim: [0.96, 0.45, 0.09],
-        prompts: [
-          { q: "En una cueva oscura usas una...", opts: ["MANZANA", "LINTERNA", "SILLA"], ans: 1 },
-          { q: "Para cortar una cuerda usas...", opts: ["TIJERAS", "ALMOHADA", "PELOTA"], ans: 0 },
-          { q: "Toca la palabra exacta: TESORO", opts: ["TORERO", "TEATRO", "TESORO"], ans: 2 }
+        name: "Cinturón de Lava", alienSpeed: 2.5, fireRate: 2.1, readSpeed: 0.8,
+        theme: [0.96, 0.45, 0.09],
+        readingWaves: [
+          { q: "En una cueva oscura necesitas una...", opts: ["MANZANA", "LINTERNA", "SILLA"], ans: 1 },
+          { q: "Dispara a la palabra exacta: TESORO", opts: ["TORERO", "TEATRO", "TESORO"], ans: 2 }
         ]
       },
       {
-        name: "Torre de Nubes", speed: 18.5, length: 300,
-        sky: [0.12, 0.62, 0.95], track: [0.78, 0.84, 0.92], trim: [0.38, 0.74, 0.98],
-        prompts: [
+        name: "Nebulosa Azul", alienSpeed: 2.8, fireRate: 1.9, readSpeed: 0.85,
+        theme: [0.22, 0.74, 0.97],
+        readingWaves: [
           { q: "Para volar hasta la luna usas un...", opts: ["COHETE", "ZAPATO", "RELOJ"], ans: 0 },
-          { q: "Para cruzar un río sin puente...", opts: ["LIBRO", "BARCO", "MESA"], ans: 1 },
-          { q: "Toca la palabra exacta: CAMPEÓN", opts: ["CAMIÓN", "CANCIÓN", "CAMPEÓN"], ans: 2 }
+          { q: "Dispara a la palabra exacta: CAMPEÓN", opts: ["CAMIÓN", "CANCIÓN", "CAMPEÓN"], ans: 2 }
         ]
       },
       {
-        name: "Isla Pirata", speed: 20.0, length: 320,
-        sky: [0.02, 0.45, 0.68], track: [0.76, 0.56, 0.14], trim: [0.98, 0.88, 0.28],
-        prompts: [
-          { q: "¿Qué señala siempre el Norte?", opts: ["BRÚJULA", "TAMBOR", "GORRA"], ans: 0 },
-          { q: "Para cavar en la arena usas una...", opts: ["CUCHARA", "PALA", "PEINE"], ans: 1 },
-          { q: "Palabra exacta: PIRATA", opts: ["PIÑATA", "PIRATA", "PIRAÑA"], ans: 1 }
+        name: "Sector Pirata", alienSpeed: 3.1, fireRate: 1.8, readSpeed: 0.9,
+        theme: [0.98, 0.80, 0.15],
+        readingWaves: [
+          { q: "¿Qué instrumento señala siempre el Norte?", opts: ["BRÚJULA", "TAMBOR", "GORRA"], ans: 0 },
+          { q: "Dispara a la palabra exacta: PIRATA", opts: ["PIÑATA", "PIRATA", "PIRAÑA"], ans: 1 }
         ]
       },
       {
-        name: "Glaciar Helado", speed: 21.5, length: 330,
-        sky: [0.08, 0.22, 0.54], track: [0.32, 0.48, 0.64], trim: [0.85, 0.96, 1.0],
-        prompts: [
-          { q: "Cuando hace mucho frío te pones...", opts: ["ABRIGO", "GAFAS", "CHANCLAS"], ans: 0 },
-          { q: "Para derretir hielo usas...", opts: ["HIELO", "FUEGO", "PAPEL"], ans: 1 },
-          { q: "Palabra exacta: GLACIAR", opts: ["GRACIAS", "GLACIAR", "GRANIZO"], ans: 1 }
+        name: "Cometa Helado", alienSpeed: 3.4, fireRate: 1.7, readSpeed: 0.95,
+        theme: [0.55, 0.90, 1.0],
+        readingWaves: [
+          { q: "Cuando hace mucho frío te pones un...", opts: ["ABRIGO", "GAFAS", "CHANCLAS"], ans: 0 },
+          { q: "Dispara a la palabra exacta: GLACIAR", opts: ["GRACIAS", "GLACIAR", "GRANIZO"], ans: 1 }
         ]
       },
       {
-        name: "Templo de Arena", speed: 23.0, length: 340,
-        sky: [0.58, 0.22, 0.06], track: [0.48, 0.26, 0.10], trim: [0.96, 0.62, 0.04],
-        prompts: [
-          { q: "El astro que sale de día es el...", opts: ["ESTRELLA", "LUNA", "SOL"], ans: 2 },
-          { q: "Para ver letras muy pequeñas usas...", opts: ["LUPA", "ESCOBA", "SILBATO"], ans: 0 },
-          { q: "Palabra exacta: PIRÁMIDE", opts: ["PINTURA", "PIRÁMIDE", "PIZARRA"], ans: 1 }
+        name: "Planeta Arena", alienSpeed: 3.7, fireRate: 1.6, readSpeed: 1.0,
+        theme: [0.96, 0.62, 0.04],
+        readingWaves: [
+          { q: "Para ver letras muy pequeñas usas una...", opts: ["LUPA", "ESCOBA", "SILBATO"], ans: 0 },
+          { q: "Dispara a la palabra exacta: PIRÁMIDE", opts: ["PINTURA", "PIRÁMIDE", "PIZARRA"], ans: 1 }
         ]
       },
       {
-        name: "Bosque Encantado", speed: 24.5, length: 360,
-        sky: [0.06, 0.30, 0.18], track: [0.24, 0.18, 0.14], trim: [0.65, 0.33, 0.96],
-        prompts: [
-          { q: "Vuelo con el viento y tengo hilo:", opts: ["COMETA", "TREN", "TORTUGA"], ans: 0 },
-          { q: "Fruta amarilla muy ácida:", opts: ["SANDÍA", "PLÁTANO", "LIMÓN"], ans: 2 },
-          { q: "Palabra exacta: HECHIZO", opts: ["HERMOSO", "HECHIZO", "HIERBA"], ans: 1 }
+        name: "Galaxia Esmeralda", alienSpeed: 4.0, fireRate: 1.5, readSpeed: 1.05,
+        theme: [0.16, 0.85, 0.45],
+        readingWaves: [
+          { q: "Vuelo con el viento y tengo cola de hilo:", opts: ["COMETA", "TREN", "TORTUGA"], ans: 0 },
+          { q: "Dispara a la palabra exacta: HECHIZO", opts: ["HERMOSO", "HECHIZO", "HIERBA"], ans: 1 }
         ]
       },
       {
-        name: "Barco Fantasma", speed: 26.0, length: 370,
-        sky: [0.04, 0.07, 0.16], track: [0.22, 0.12, 0.06], trim: [0.58, 0.64, 0.72],
-        prompts: [
-          { q: "Frena el barco en el fondo del mar:", opts: ["ANCLA", "PLUMA", "GLOBO"], ans: 0 },
-          { q: "Animal marino con 8 tentáculos:", opts: ["ÁGUILA", "CABALLO", "PULPO"], ans: 2 },
-          { q: "Palabra exacta: TORMENTA", opts: ["TORTUGA", "TORMENTA", "TORNILLO"], ans: 1 }
+        name: "Flota Fantasma", alienSpeed: 4.3, fireRate: 1.4, readSpeed: 1.1,
+        theme: [0.64, 0.72, 0.85],
+        readingWaves: [
+          { q: "Animal marino que tiene ocho tentáculos:", opts: ["ÁGUILA", "CABALLO", "PULPO"], ans: 2 },
+          { q: "Dispara a la palabra exacta: TORMENTA", opts: ["TORTUGA", "TORMENTA", "TORNILLO"], ans: 1 }
         ]
       },
       {
-        name: "Valle Jurásico", speed: 27.5, length: 380,
-        sky: [0.20, 0.33, 0.08], track: [0.34, 0.32, 0.28], trim: [0.52, 0.80, 0.08],
-        prompts: [
-          { q: "El Diplodocus solo come...", opts: ["HOJAS", "FILETES", "HUESOS"], ans: 0 },
-          { q: "Avisa de un peligro con sonido fuerte:", opts: ["ALMOHADA", "LÁPIZ", "ALARMA"], ans: 2 },
-          { q: "Palabra exacta: DINOSAURIO", opts: ["DICCIONARIO", "DINOSAURIO", "DESIERTO"], ans: 1 }
+        name: "Asteroide Jurásico", alienSpeed: 4.6, fireRate: 1.3, readSpeed: 1.15,
+        theme: [0.52, 0.85, 0.12],
+        readingWaves: [
+          { q: "El Diplodocus solo se alimenta de...", opts: ["HOJAS", "FILETES", "HUESOS"], ans: 0 },
+          { q: "Dispara a la palabra exacta: DINOSAURIO", opts: ["DICCIONARIO", "DINOSAURIO", "DESIERTO"], ans: 1 }
         ]
       },
       {
-        name: "Estación Espacial", speed: 29.0, length: 390,
-        sky: [0.01, 0.02, 0.08], track: [0.18, 0.22, 0.30], trim: [0.22, 0.74, 0.97],
-        prompts: [
-          { q: "Para observar planetas lejanos:", opts: ["TELESCOPIO", "PARAGUAS", "RADIO"], ans: 0 },
-          { q: "Para apretar una tuerca metálica:", opts: ["PINCEL", "TENEDOR", "LLAVE"], ans: 2 },
-          { q: "Palabra exacta: ASTRONAUTA", opts: ["ASTRONOMÍA", "ASTRONAUTA", "AUTOMÓVIL"], ans: 1 }
+        name: "Estación Alfa", alienSpeed: 4.9, fireRate: 1.2, readSpeed: 1.2,
+        theme: [0.38, 0.65, 0.98],
+        readingWaves: [
+          { q: "Sirve para observar planetas lejanos:", opts: ["TELESCOPIO", "PARAGUAS", "RADIO"], ans: 0 },
+          { q: "Dispara a la palabra exacta: ASTRONAUTA", opts: ["ASTRONOMÍA", "ASTRONAUTA", "AUTOMÓVIL"], ans: 1 }
         ]
       },
       {
-        name: "Ciudad CyberBlox", speed: 30.5, length: 400,
-        sky: [0.04, 0.05, 0.14], track: [0.10, 0.14, 0.22], trim: [0.13, 0.83, 0.93],
-        prompts: [
-          { q: "Da energía eléctrica portátil:", opts: ["BATERÍA", "ZANAHORIA", "SILLA"], ans: 0 },
-          { q: "Para escribir en un ordenador:", opts: ["MALETA", "TECLADO", "TIJERA"], ans: 1 },
-          { q: "Palabra exacta: VELOCIDAD", opts: ["VERDADERO", "VENTILADOR", "VELOCIDAD"], ans: 2 }
+        name: "Sector CyberBlox", alienSpeed: 5.2, fireRate: 1.1, readSpeed: 1.25,
+        theme: [0.13, 0.83, 0.93],
+        readingWaves: [
+          { q: "Para escribir rápido en el ordenador usas:", opts: ["MALETA", "TECLADO", "TIJERA"], ans: 1 },
+          { q: "Dispara a la palabra exacta: VELOCIDAD", opts: ["VERDADERO", "VENTILADOR", "VELOCIDAD"], ans: 2 }
         ]
       },
       {
-        name: "Volcán del Dragón", speed: 32.0, length: 410,
-        sky: [0.28, 0.03, 0.03], track: [0.18, 0.14, 0.14], trim: [0.98, 0.45, 0.09],
-        prompts: [
-          { q: "Protege tu cuerpo de un golpe:", opts: ["ESCUDO", "CUENTO", "TAZA"], ans: 0 },
-          { q: "Apaga un fuego al instante:", opts: ["REGALO", "EXTINTOR", "FLAUTA"], ans: 1 },
-          { q: "Palabra exacta: RELÁMPAGO", opts: ["RELÁMBAGO", "RELÁMPAGO", "RELOJERO"], ans: 1 }
+        name: "Nido del Dragón", alienSpeed: 5.5, fireRate: 1.0, readSpeed: 1.3,
+        theme: [0.98, 0.25, 0.25],
+        readingWaves: [
+          { q: "Apaga un fuego pequeño al instante:", opts: ["REGALO", "EXTINTOR", "FLAUTA"], ans: 1 },
+          { q: "Dispara a la palabra exacta: RELÁMPAGO", opts: ["RELÁMBAGO", "RELÁMPAGO", "RELOJERO"], ans: 1 }
         ]
       },
       {
-        name: "Castillo Supremo", speed: 34.0, length: 440,
-        sky: [0.22, 0.04, 0.38], track: [0.20, 0.22, 0.32], trim: [0.98, 0.80, 0.08],
-        prompts: [
+        name: "Fortaleza Suprema", alienSpeed: 5.8, fireRate: 0.92, readSpeed: 1.35,
+        theme: [0.80, 0.40, 0.98],
+        readingWaves: [
           { q: "Tengo hojas sin ser árbol y lomo sin ser animal:", opts: ["LIBRO", "ZAPATO", "NUBE"], ans: 0 },
-          { q: "Si lees 2 páginas por minuto en 5 minutos:", opts: ["7 PÁGS", "10 PÁGS", "3 PÁGS"], ans: 1 },
-          { q: "Palabra exacta: EXTRAORDINARIO", opts: ["EXTRATERRESTRE", "EXTRAORDINARIO", "ESPECTACULAR"], ans: 1 }
+          { q: "Si lees 2 páginas por minuto en 5 minutos:", opts: ["7 PÁGS", "10 PÁGS", "3 PÁGS"], ans: 1 }
         ]
       }
     ];
 
     // ==================== SAVE STATE ====================
-    const SAVE_KEY = "bear_rush_3d_save_v1";
+    const SAVE_KEY = "bear_invaders_3d_v1";
     const DEFAULT_SAVE = {
       highScore: 0,
       coins: 0,
@@ -537,9 +516,9 @@
       updateHUD();
     }
 
-    // ==================== AUDIO ====================
+    // ==================== AUDIO (80s ARCADE SYNTH) ====================
     let audioCtx = null;
-    function tone(freq, dur = 0.09, type = "triangle", delay = 0, vol = 0.14) {
+    function tone(freq, dur = 0.08, type = "square", delay = 0, vol = 0.09) {
       if (!save.soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -547,22 +526,26 @@
         const o = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         o.type = type;
-        o.frequency.value = freq;
-        const t = audioCtx.currentTime + delay;
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        if (type === "square" && freq > 500) {
+          o.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + delay + dur);
+        }
+        g.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
         o.connect(g); g.connect(audioCtx.destination);
-        o.start(t); o.stop(t + dur);
+        o.start(audioCtx.currentTime + delay);
+        o.stop(audioCtx.currentTime + delay + dur);
       } catch {}
     }
 
     const sfx = {
-      jump: () => { tone(320, 0.07, "sine", 0, 0.12); tone(540, 0.09, "sine", 0.04, 0.1); },
-      coin: () => { tone(987, 0.06); tone(1318, 0.12, "triangle", 0.05); },
-      good: () => { tone(523, 0.08); tone(659, 0.08, "triangle", 0.07); tone(880, 0.14, "triangle", 0.14); },
-      hit: () => { tone(160, 0.18, "sawtooth", 0, 0.16); tone(110, 0.22, "sawtooth", 0.08, 0.14); },
+      laser: () => tone(760, 0.09, "square", 0, 0.07),
+      boom: () => { tone(140, 0.14, "sawtooth", 0, 0.12); tone(90, 0.18, "triangle", 0.04, 0.1); },
+      coin: () => { tone(987, 0.06, "triangle", 0, 0.12); tone(1318, 0.12, "triangle", 0.05, 0.12); },
+      good: () => { tone(523, 0.08, "triangle"); tone(659, 0.08, "triangle", 0.08); tone(880, 0.16, "triangle", 0.16); },
+      hit: () => { tone(150, 0.22, "sawtooth", 0, 0.15); },
       over: () => { [330, 262, 196, 130].forEach((f, i) => tone(f, 0.18, "sawtooth", i * 0.12, 0.12)); },
-      win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, "triangle", i * 0.1)); }
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.15, "triangle", i * 0.1, 0.12)); }
     };
 
     // ==================== WEBGL 3D ENGINE ====================
@@ -588,10 +571,7 @@
       uniform mat4 uModel;
       varying vec3 vNorm;
       varying vec2 vUv;
-      varying vec3 vWorldPos;
       void main() {
-        vec4 wp = uModel * vec4(aPos, 1.0);
-        vWorldPos = wp.xyz;
         vNorm = mat3(uModel) * aNorm;
         vUv = aUv;
         gl_Position = uMVP * vec4(aPos, 1.0);
@@ -602,30 +582,21 @@
       precision mediump float;
       varying vec3 vNorm;
       varying vec2 vUv;
-      varying vec3 vWorldPos;
       uniform vec3 uColor;
-      uniform vec3 uFogColor;
       uniform float uUseTex;
       uniform sampler2D uTex;
       uniform float uEmissive;
       void main() {
         vec3 n = normalize(vNorm);
-        vec3 lightDir = normalize(vec3(0.4, 0.85, 0.55));
+        vec3 lightDir = normalize(vec3(0.3, 0.8, 0.6));
         float diff = max(dot(n, lightDir), 0.0);
-        float light = 0.42 + 0.58 * diff + uEmissive;
-        vec3 base = uColor;
-        if (uUseTex > 0.5) {
-          base = texture2D(uTex, vUv).rgb;
-        }
-        vec3 col = base * light;
-        float dist = length(vWorldPos - vec3(0.0, 2.0, 6.0));
-        float fog = clamp((dist - 22.0) / 68.0, 0.0, 1.0);
-        col = mix(col, uFogColor, fog);
-        gl_FragColor = vec4(col, 1.0);
+        float light = 0.45 + 0.55 * diff + uEmissive;
+        vec3 base = uUseTex > 0.5 ? texture2D(uTex, vUv).rgb : uColor;
+        gl_FragColor = vec4(base * light, 1.0);
       }
     `;
 
-    function compileShader(type, src) {
+    function compile(type, src) {
       const s = gl.createShader(type);
       gl.shaderSource(s, src);
       gl.compileShader(s);
@@ -633,30 +604,23 @@
     }
 
     const prog = gl.createProgram();
-    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
-    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
     gl.linkProgram(prog);
     gl.useProgram(prog);
     gl.enable(gl.DEPTH_TEST);
 
-    // Unit cube geometry (pos + normal + uv)
     const cubeVerts = new Float32Array([
-      // Front
       -0.5,-0.5, 0.5,  0,0,1,  0,1,   0.5,-0.5, 0.5,  0,0,1,  1,1,   0.5, 0.5, 0.5,  0,0,1,  1,0,
       -0.5,-0.5, 0.5,  0,0,1,  0,1,   0.5, 0.5, 0.5,  0,0,1,  1,0,  -0.5, 0.5, 0.5,  0,0,1,  0,0,
-      // Back
        0.5,-0.5,-0.5,  0,0,-1, 0,1,  -0.5,-0.5,-0.5,  0,0,-1, 1,1,  -0.5, 0.5,-0.5,  0,0,-1, 1,0,
        0.5,-0.5,-0.5,  0,0,-1, 0,1,  -0.5, 0.5,-0.5,  0,0,-1, 1,0,   0.5, 0.5,-0.5,  0,0,-1, 0,0,
-      // Top
       -0.5, 0.5, 0.5,  0,1,0,  0,1,   0.5, 0.5, 0.5,  0,1,0,  1,1,   0.5, 0.5,-0.5,  0,1,0,  1,0,
       -0.5, 0.5, 0.5,  0,1,0,  0,1,   0.5, 0.5,-0.5,  0,1,0,  1,0,  -0.5, 0.5,-0.5,  0,1,0,  0,0,
-      // Bottom
       -0.5,-0.5,-0.5,  0,-1,0, 0,1,   0.5,-0.5,-0.5,  0,-1,0, 1,1,   0.5,-0.5, 0.5,  0,-1,0, 1,0,
       -0.5,-0.5,-0.5,  0,-1,0, 0,1,   0.5,-0.5, 0.5,  0,-1,0, 1,0,  -0.5,-0.5, 0.5,  0,-1,0, 0,0,
-      // Right
        0.5,-0.5, 0.5,  1,0,0,  0,1,   0.5,-0.5,-0.5,  1,0,0,  1,1,   0.5, 0.5,-0.5,  1,0,0,  1,0,
        0.5,-0.5, 0.5,  1,0,0,  0,1,   0.5, 0.5,-0.5,  1,0,0,  1,0,   0.5, 0.5, 0.5,  1,0,0,  0,0,
-      // Left
       -0.5,-0.5,-0.5, -1,0,0,  0,1,  -0.5,-0.5, 0.5, -1,0,0,  1,1,  -0.5, 0.5, 0.5, -1,0,0,  1,0,
       -0.5,-0.5,-0.5, -1,0,0,  0,1,  -0.5, 0.5, 0.5, -1,0,0,  1,0,  -0.5, 0.5,-0.5, -1,0,0,  0,0
     ]);
@@ -665,96 +629,69 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, cubeVerts, gl.STATIC_DRAW);
 
-    const stride = 8 * 4;
+    const stride = 32;
     const locPos = gl.getAttribLocation(prog, "aPos");
     const locNorm = gl.getAttribLocation(prog, "aNorm");
     const locUv = gl.getAttribLocation(prog, "aUv");
-    gl.enableVertexAttribArray(locPos);
-    gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, stride, 0);
-    gl.enableVertexAttribArray(locNorm);
-    gl.vertexAttribPointer(locNorm, 3, gl.FLOAT, false, stride, 12);
-    gl.enableVertexAttribArray(locUv);
-    gl.vertexAttribPointer(locUv, 2, gl.FLOAT, false, stride, 24);
+    gl.enableVertexAttribArray(locPos); gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(locNorm); gl.vertexAttribPointer(locNorm, 3, gl.FLOAT, false, stride, 12);
+    gl.enableVertexAttribArray(locUv); gl.vertexAttribPointer(locUv, 2, gl.FLOAT, false, stride, 24);
 
     const uMVP = gl.getUniformLocation(prog, "uMVP");
     const uModel = gl.getUniformLocation(prog, "uModel");
     const uColor = gl.getUniformLocation(prog, "uColor");
-    const uFogColor = gl.getUniformLocation(prog, "uFogColor");
     const uUseTex = gl.getUniformLocation(prog, "uUseTex");
     const uEmissive = gl.getUniformLocation(prog, "uEmissive");
 
-    // Matrix helpers (column-major)
-    function mat4Perspective(fovRad, aspect, near, far) {
-      const f = 1 / Math.tan(fovRad / 2);
-      const nf = 1 / (near - far);
-      return new Float32Array([
-        f / aspect, 0, 0, 0,
-        0, f, 0, 0,
-        0, 0, (far + near) * nf, -1,
-        0, 0, 2 * far * near * nf, 0
-      ]);
+    function mat4Perspective(fov, aspect, near, far) {
+      const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
+      return new Float32Array([f / aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
     }
 
     function mat4Mul(a, b) {
       const out = new Float32Array(16);
       for (let i = 0; i < 4; i++) {
         for (let j = 0; j < 4; j++) {
-          out[j * 4 + i] =
-            a[0 * 4 + i] * b[j * 4 + 0] +
-            a[1 * 4 + i] * b[j * 4 + 1] +
-            a[2 * 4 + i] * b[j * 4 + 2] +
-            a[3 * 4 + i] * b[j * 4 + 3];
+          out[j*4+i] = a[i]*b[j*4] + a[4+i]*b[j*4+1] + a[8+i]*b[j*4+2] + a[12+i]*b[j*4+3];
         }
       }
       return out;
     }
 
     function mat4LookAt(eye, target, up) {
-      let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
-      let len = Math.hypot(zx, zy, zz) || 1;
-      zx /= len; zy /= len; zz /= len;
-      let xx = up[1] * zz - up[2] * zy;
-      let xy = up[2] * zx - up[0] * zz;
-      let xz = up[0] * zy - up[1] * zx;
-      len = Math.hypot(xx, xy, xz) || 1;
-      xx /= len; xy /= len; xz /= len;
-      const yx = zy * xz - zz * xy;
-      const yy = zz * xx - zx * xz;
-      const yz = zx * xy - zy * xx;
+      let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
+      let l = Math.hypot(zx, zy, zz) || 1; zx/=l; zy/=l; zz/=l;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      l = Math.hypot(xx, xy, xz) || 1; xx/=l; xy/=l; xz/=l;
+      const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
       return new Float32Array([
-        xx, yx, zx, 0,
-        xy, yy, zy, 0,
-        xz, yz, zz, 0,
-        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
-        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
-        -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
-        1
+        xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+        -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+        -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+        -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
       ]);
     }
 
-    function mat4Model(x, y, z, sx, sy, sz, ry = 0, rx = 0) {
+    function mat4Model(x, y, z, sx, sy, sz, ry = 0, rz = 0) {
       const cy = Math.cos(ry), syr = Math.sin(ry);
-      const cx = Math.cos(rx), sxr = Math.sin(rx);
+      const cz = Math.cos(rz), szr = Math.sin(rz);
       return new Float32Array([
-        cy * sx, syr * sxr * sx, -syr * cx * sx, 0,
-        0, cx * sy, sxr * sy, 0,
-        syr * sz, -cy * sxr * sz, cy * cx * sz, 0,
+        cy*cz*sx, szr*sx, -syr*cz*sx, 0,
+        -cy*szr*sy, cz*sy, syr*szr*sy, 0,
+        syr*sz, 0, cy*sz, 0,
         x, y, z, 1
       ]);
     }
 
-    // Texture cache for 3D Reading Gate signs
     const texCache = new Map();
-    function getTextTex(label, bgColor = "#0f172a", borderColor = "#38bdf8") {
-      const key = label + "|" + bgColor + "|" + borderColor;
-      if (texCache.has(key)) return texCache.get(key);
+    function getSignTex(label) {
+      if (texCache.has(label)) return texCache.get(label);
       const c = document.createElement("canvas");
-      c.width = 256;
-      c.height = 128;
+      c.width = 256; c.height = 128;
       const g = c.getContext("2d");
-      g.fillStyle = bgColor;
+      g.fillStyle = "#091026";
       g.fillRect(0, 0, 256, 128);
-      g.strokeStyle = borderColor;
+      g.strokeStyle = "#f59e0b";
       g.lineWidth = 10;
       g.strokeRect(5, 5, 246, 118);
       g.fillStyle = "#ffffff";
@@ -770,76 +707,88 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      texCache.set(key, tex);
+      texCache.set(label, tex);
       return tex;
     }
 
     // ==================== GAMEPLAY STATE ====================
-    const LANE_X = [-2.6, 0, 2.6];
-    let gameState = "menu"; // menu | playing | gameover | victory
+    const ARENA_HALF_W = 8.2;
+    const SHIP_Z = 7.5;
+    const READ_X = [-5.2, 0, 5.2];
+
+    let gameState = "menu"; // menu | playing | paused | gameover | victory
     let levelIdx = 0;
+    let waveIdx = 0; // 0: arcade, 1: read1, 2: arcade2, 3: read2
     let lives = 3;
     let score = 0;
     let multiplier = 1;
     let runCoins = 0;
-    let progressZ = 0;
-    let lane = 1;
-    let playerX = 0;
-    let playerY = 0;
-    let playerVy = 0;
+
+    let shipX = 0;
+    let shipTilt = 0;
+    let fireCooldown = 0;
     let invuln = 0;
     let shake = 0;
-    let boost = 0;
-    let runAnim = 0;
+    let animTick = 0;
 
-    let obstacles = []; // { z, lane, type: 'low'|'high'|'gap', hit }
-    let coins3d = [];   // { z, lane, y, taken }
-    let gates = [];     // { z, q, opts, ans, resolved, resolvedTime }
-    let particles3d = [];
+    let aliens = [];       // { x, z, hp, alive, color, kind }
+    let alienDir = 1;
+    let alienFireTimer = 1.5;
+    let readingWave = null; // { q, opts, ans, z, maxZ, resolved }
+    let bullets = [];      // { x, z, vz, fromPlayer }
+    let drops = [];        // { x, z }
+    let particles = [];    // { x, y, z, vx, vy, vz, life, color }
+    let stars = Array.from({ length: 80 }, () => ({
+      x: (Math.random() - 0.5) * 44,
+      y: Math.random() * 14 - 4,
+      z: -Math.random() * 45 - 2
+    }));
 
-    function generateLevelObjects(idx) {
-      const lvl = LEVELS[idx];
-      obstacles = [];
-      coins3d = [];
-      gates = [];
-      particles3d = [];
-
-      // Place 3 Reading Gates evenly along the level
-      const gateZs = [
-        Math.floor(lvl.length * 0.28),
-        Math.floor(lvl.length * 0.58),
-        Math.floor(lvl.length * 0.85)
-      ];
-      lvl.prompts.forEach((p, i) => {
-        gates.push({ z: gateZs[i], q: p.q, opts: p.opts, ans: p.ans, resolved: false });
-      });
-
-      // Place hazards & coins between gates
-      for (let z = 24; z < lvl.length - 18; z += 13) {
-        const nearGate = gateZs.some(gz => Math.abs(z - gz) < 16);
-        if (nearGate) continue;
-
-        const r = Math.random();
-        const obLane = Math.floor(Math.random() * 3);
-        if (r < 0.42) {
-          // Low laser/spike barrier (jump or dodge!)
-          obstacles.push({ z, lane: obLane, type: "low", hit: false });
-          // Coin above it to reward jumping!
-          coins3d.push({ z, lane: obLane, y: 2.1, taken: false });
-        } else if (r < 0.72) {
-          // Tall pillar (must switch lane!)
-          obstacles.push({ z, lane: obLane, type: "high", hit: false });
-          const safeLane = (obLane + 1) % 3;
-          coins3d.push({ z, lane: safeLane, y: 0.9, taken: false });
-        } else {
-          // Double tall pillars leaving 1 safe lane!
-          const safe = Math.floor(Math.random() * 3);
-          for (let l = 0; l < 3; l++) {
-            if (l !== safe) obstacles.push({ z, lane: l, type: "high", hit: false });
-          }
-          coins3d.push({ z, lane: safe, y: 0.9, taken: false });
+    function spawnArcadeWave() {
+      const lvl = LEVELS[levelIdx];
+      aliens = [];
+      readingWave = null;
+      alienDir = 1;
+      const rows = Math.min(4, 2 + Math.floor(levelIdx / 4));
+      const cols = 6;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          aliens.push({
+            x: (c - (cols - 1) / 2) * 2.3,
+            z: -16 - r * 2.6,
+            alive: true,
+            color: r === 0 ? lvl.theme : [0.96, 0.35, 0.55],
+            kind: r % 2
+          });
         }
       }
+      document.getElementById("reading-banner").classList.remove("active");
+    }
+
+    function spawnReadingWave(rwIndex) {
+      const lvl = LEVELS[levelIdx];
+      const rw = lvl.readingWaves[rwIndex];
+      aliens = [];
+      bullets = bullets.filter(b => b.fromPlayer);
+      readingWave = {
+        q: rw.q,
+        opts: rw.opts,
+        ans: rw.ans,
+        z: -17.0,
+        startZ: -17.0,
+        resolved: false
+      };
+      document.getElementById("reading-banner").classList.add("active");
+      document.getElementById("reading-text").textContent = rw.q;
+    }
+
+    function startWave(wIdx) {
+      waveIdx = wIdx;
+      if (wIdx === 0) spawnArcadeWave();
+      else if (wIdx === 1) spawnReadingWave(0);
+      else if (wIdx === 2) spawnArcadeWave();
+      else if (wIdx === 3) spawnReadingWave(1);
+      updateHUD();
     }
 
     function startNewRun() {
@@ -848,28 +797,25 @@
       score = 0;
       multiplier = 1;
       runCoins = 0;
-      progressZ = 0;
-      lane = 1;
-      playerX = 0;
-      playerY = 0;
-      playerVy = 0;
+      shipX = 0;
       invuln = 0;
       shake = 0;
-      boost = 0;
-      generateLevelObjects(0);
+      bullets = [];
+      drops = [];
+      particles = [];
       gameState = "playing";
       document.getElementById("overlay").classList.remove("active");
-      updateHUD();
+      startWave(0);
     }
 
     function updateHUD() {
       const lvl = LEVELS[levelIdx];
-      document.getElementById("hud-level").textContent = `Niv ${levelIdx + 1}/13 · ${lvl.name}`;
+      document.getElementById("hud-level").textContent = `👾 Nivel ${levelIdx + 1}/13 · ${lvl.name}`;
       document.getElementById("hud-lives").textContent = lives > 0 ? "❤️".repeat(lives) : "💀 0";
       document.getElementById("hud-score").textContent = Math.floor(score);
       document.getElementById("hud-mult").textContent = `x${multiplier}`;
       document.getElementById("hud-coins").textContent = save.coins;
-      document.getElementById("hud-dist").textContent = `Meta: ${Math.min(100, Math.floor((progressZ / lvl.length) * 100))}%`;
+      document.getElementById("hud-wave").textContent = `Oleada ${waveIdx + 1}/4`;
       document.getElementById("hud-best").textContent = `Récord: ${save.highScore}`;
       document.getElementById("btn-sound").textContent = save.soundOn ? "🔊" : "🔇";
     }
@@ -880,18 +826,31 @@
       el.style.color = color;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 850);
+      el._t = setTimeout(() => el.classList.remove("show"), 950);
+    }
+
+    function burst(x, y, z, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x, y, z,
+          vx: (Math.random() - 0.5) * 9,
+          vy: (Math.random() - 0.2) * 7,
+          vz: (Math.random() - 0.5) * 9,
+          life: 0.55 + Math.random() * 0.35,
+          color
+        });
+      }
     }
 
     function loseLife(reason) {
       if (invuln > 0 || gameState !== "playing") return;
       lives--;
       multiplier = 1;
-      invuln = 1.4;
+      invuln = 1.6;
       shake = 0.45;
       sfx.hit();
       flash(reason + " (-1 ❤️)", "#fb7185");
-      spawnBurst3D(playerX, playerY + 0.8, 0, [1.0, 0.2, 0.3], 18);
+      burst(shipX, 0.5, SHIP_Z, [1.0, 0.25, 0.35], 18);
       updateHUD();
 
       if (lives <= 0) {
@@ -903,60 +862,38 @@
       }
     }
 
-    function spawnBurst3D(x, y, z, color, count = 14) {
-      for (let i = 0; i < count; i++) {
-        particles3d.push({
-          x, y, z,
-          vx: (Math.random() - 0.5) * 9,
-          vy: Math.random() * 6 + 2,
-          vz: (Math.random() - 0.5) * 9,
-          life: 0.6 + Math.random() * 0.4,
-          color
-        });
-      }
-    }
-
     // ==================== INPUT ====================
-    function moveLeft() { if (gameState === "playing" && lane > 0) lane--; }
-    function moveRight() { if (gameState === "playing" && lane < 2) lane++; }
-    function doJump() {
-      if (gameState === "playing" && playerY <= 0.02) {
-        playerVy = 12.2;
-        sfx.jump();
-      }
-    }
-
+    const keys = { left: false, right: false, fire: false };
     window.addEventListener("keydown", (e) => {
-      if (e.code === "ArrowLeft" || e.code === "KeyA") moveLeft();
-      if (e.code === "ArrowRight" || e.code === "KeyD") moveRight();
-      if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
-        doJump();
-        e.preventDefault();
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        keys.fire = true;
+        if (gameState === "playing") e.preventDefault();
       }
     });
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") keys.fire = false;
+    });
 
-    // Swipe support on canvas
-    let touchStartX = null, touchStartY = null;
-    canvas.addEventListener("touchstart", (e) => {
-      document.getElementById("touch-controls").classList.add("force-show");
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-    canvas.addEventListener("touchend", (e) => {
-      if (touchStartX === null) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 25) {
-        if (dx < 0) moveLeft(); else moveRight();
-      } else if (dy < -25) {
-        doJump();
-      }
-      touchStartX = null;
-    }, { passive: true });
+    function bindHold(id, k) {
+      const el = document.getElementById(id);
+      const on = (e) => { e.preventDefault(); keys[k] = true; };
+      const off = (e) => { e.preventDefault(); keys[k] = false; };
+      el.addEventListener("touchstart", on, { passive: false });
+      el.addEventListener("touchend", off, { passive: false });
+      el.addEventListener("touchcancel", off, { passive: false });
+      el.addEventListener("mousedown", on);
+      el.addEventListener("mouseup", off);
+      el.addEventListener("mouseleave", off);
+    }
+    bindHold("t-left", "left");
+    bindHold("t-right", "right");
+    bindHold("t-fire", "fire");
 
-    document.getElementById("t-left").onclick = moveLeft;
-    document.getElementById("t-right").onclick = moveRight;
-    document.getElementById("t-jump").onclick = doJump;
+    window.addEventListener("touchstart", () => document.getElementById("touch-controls").classList.add("force-show"), { once: true, passive: true });
     document.getElementById("btn-touch").onclick = () => document.getElementById("touch-controls").classList.toggle("force-show");
     document.getElementById("btn-sound").onclick = () => { save.soundOn = !save.soundOn; persistSave(); };
 
@@ -967,22 +904,23 @@
     function showMenuOverlay() {
       gameState = "menu";
       overlay.classList.add("active");
+      document.getElementById("reading-banner").classList.remove("active");
       card.innerHTML = `
-        <div style="font-size:54px;">🐻⚡</div>
-        <h1 style="margin:6px 0; font-size:28px; font-weight:900;">BEAR READING RUSH 3D</h1>
+        <div style="font-size:52px;">🚀👾🐻</div>
+        <h1 style="margin:6px 0; font-size:26px; font-weight:900;">BEAR SPACE INVADERS 3D</h1>
         <p style="color:#cbd5e1; font-size:15px; line-height:1.5; margin:8px 0 16px;">
-          Corre a toda velocidad por <strong>13 mundos en 3D</strong>.<br>
-          Esquiva láseres y pilares, <strong>lee rápido las puertas en marcha</strong> para elegir el carril correcto y acumula puntos.<br>
-          <span style="color:#fb7185; font-weight:800;">⚠️ Solo tienes 3 vidas: si las pierdes, se acabó la partida.</span>
+          Estilo clásico de los 80 en <strong>3D</strong>: pilota tu nave, esquiva disparos y destruye las oleadas de marcianitos a un ritmo cómodo.<br>
+          En las oleadas de lectura, <strong>lee la pregunta y dispara al marcianito correcto</strong>.<br>
+          <span style="color:#fb7185; font-weight:800;">⚠️ Tienes 3 vidas: si las pierdes, se acaba la partida.</span>
         </p>
-        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
           <div class="pill">🏆 Récord: ${save.highScore}</div>
           <div class="pill">🪙 Monedas: ${save.coins}</div>
           <div class="pill">🗺️ Mejor Nivel: ${save.bestLevel + 1}/13</div>
         </div>
         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-          <button class="action-btn b-green" id="m-play">▶ ¡CORRER AHORA!</button>
-          <button class="action-btn b-amber" id="m-shop">🐻 Trajes</button>
+          <button class="action-btn b-green" id="m-play">▶ ¡DESPEGAR!</button>
+          <button class="action-btn b-amber" id="m-shop">🚀 Naves</button>
           <button class="action-btn b-dark" id="m-save">💾 Guardar / Código</button>
         </div>
       `;
@@ -995,11 +933,11 @@
       overlay.classList.add("active");
       document.getElementById("reading-banner").classList.remove("active");
       card.innerHTML = `
-        <div style="font-size:56px;">💀🐻</div>
-        <h2 style="margin:6px 0; font-size:30px; color:#fb7185; font-weight:900;">¡GAME OVER!</h2>
+        <div style="font-size:54px;">💥🛸</div>
+        <h2 style="margin:6px 0; font-size:28px; color:#fb7185; font-weight:900;">¡GAME OVER!</h2>
         <p style="color:#cbd5e1; font-size:15px; margin:8px 0 16px;">
-          Te quedaste sin vidas en el <strong>Nivel ${levelIdx + 1} (${LEVELS[levelIdx].name})</strong>.<br>
-          No puedes continuar esta carrera: ¡empieza una nueva y supera tu récord!
+          Tu nave fue destruida en el <strong>Nivel ${levelIdx + 1} (${LEVELS[levelIdx].name})</strong>.<br>
+          No puedes continuar: empieza una nueva misión espacial.
         </p>
         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
           <div class="pill">⚡ Puntos: ${Math.floor(score)}</div>
@@ -1007,8 +945,8 @@
           <div class="pill">🪙 +${runCoins}</div>
         </div>
         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-          <button class="action-btn b-green" id="go-retry">🔄 Nueva Carrera (Nivel 1)</button>
-          <button class="action-btn b-amber" id="go-shop">🐻 Trajes</button>
+          <button class="action-btn b-green" id="go-retry">🔄 Nueva Misión (Nivel 1)</button>
+          <button class="action-btn b-amber" id="go-shop">🚀 Naves</button>
         </div>
       `;
       document.getElementById("go-retry").onclick = startNewRun;
@@ -1024,10 +962,10 @@
       overlay.classList.add("active");
       document.getElementById("reading-banner").classList.remove("active");
       card.innerHTML = `
-        <div style="font-size:60px;">🏆👑🐻</div>
-        <h2 style="margin:6px 0; font-size:28px; color:#fde047; font-weight:900;">¡CAMPEÓN SUPREMO 3D!</h2>
+        <div style="font-size:58px;">🏆🚀👑</div>
+        <h2 style="margin:6px 0; font-size:26px; color:#fde047; font-weight:900;">¡GALAXIA SALVADA!</h2>
         <p style="color:#cbd5e1; font-size:15px; margin:8px 0 16px;">
-          ¡Has sobrevivido a los 13 mundos en 3D leyendo a máxima velocidad!
+          Has completado los 13 niveles galácticos leyendo y disparando con precisión.
         </p>
         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
           <div class="pill">⚡ Puntos: ${Math.floor(score)}</div>
@@ -1044,17 +982,17 @@
       overlay.classList.add("active");
       function render() {
         card.innerHTML = `
-          <h2 style="margin:0 0 6px;">🐻 Trajes del Oso (🪙 ${save.coins})</h2>
+          <h2 style="margin:0 0 6px;">🚀 Hangar de Naves (🪙 ${save.coins})</h2>
           <div class="shop-grid">
-            ${SKINS.map(s => {
+            ${SHIPS.map(s => {
               const owned = save.unlockedSkins.includes(s.id);
               const eq = save.equippedSkin === s.id;
               const ok = save.coins >= s.price;
               return `
                 <div class="skin-item ${eq ? "equipped" : ""}">
-                  <div style="font-size:34px;">${s.emoji}</div>
+                  <div style="font-size:32px;">${s.emoji}</div>
                   <div style="font-weight:900; font-size:14px;">${s.name}</div>
-                  ${eq ? `<button class="action-btn b-amber" disabled style="padding:7px; font-size:12px;">✅ Equipado</button>`
+                  ${eq ? `<button class="action-btn b-amber" disabled style="padding:7px; font-size:12px;">✅ Equipada</button>`
                     : owned ? `<button class="action-btn b-sky s-eq" data-id="${s.id}" style="padding:7px; font-size:12px;">Equipar</button>`
                     : `<button class="action-btn ${ok ? "b-green" : "b-dark"} s-buy" data-id="${s.id}" ${ok ? "" : "disabled"} style="padding:7px; font-size:12px;">🪙 ${s.price}</button>`}
                 </div>
@@ -1065,7 +1003,7 @@
         `;
         card.querySelectorAll(".s-eq").forEach(b => b.onclick = () => { save.equippedSkin = b.dataset.id; persistSave(); sfx.coin(); render(); });
         card.querySelectorAll(".s-buy").forEach(b => b.onclick = () => {
-          const sk = SKINS.find(x => x.id === b.dataset.id);
+          const sk = SHIPS.find(x => x.id === b.dataset.id);
           if (sk && save.coins >= sk.price) {
             save.coins -= sk.price;
             save.unlockedSkins.push(sk.id);
@@ -1090,7 +1028,7 @@
       card.innerHTML = `
         <h2 style="margin:0 0 8px;">💾 Guardar Progreso</h2>
         <p style="color:#94a3b8; font-size:13px; margin:0 0 10px;">
-          Tu récord (${save.highScore}), monedas (${save.coins}) y trajes se guardan automáticamente en este navegador.
+          Tu récord (${save.highScore}), monedas (${save.coins}) y naves se guardan automáticamente.
         </p>
         <input class="code-input" id="sv-code" value="${code}" />
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:14px;">
@@ -1123,13 +1061,12 @@
     document.getElementById("btn-shop").onclick = () => showShopOverlay(showMenuOverlay);
     document.getElementById("btn-save").onclick = () => showSaveOverlay(showMenuOverlay);
 
-    // ==================== UPDATE & RENDER LOOP ====================
+    // ==================== UPDATE & 3D RENDER ====================
     let lastTime = performance.now();
 
-    function drawBox(vp, x, y, z, sx, sy, sz, color, ry = 0, rx = 0, tex = null, emissive = 0.0) {
-      const m = mat4Model(x, y, z, sx, sy, sz, ry, rx);
-      const mvp = mat4Mul(vp, m);
-      gl.uniformMatrix4fv(uMVP, false, mvp);
+    function drawBox(vp, x, y, z, sx, sy, sz, color, ry = 0, rz = 0, tex = null, emissive = 0.0) {
+      const m = mat4Model(x, y, z, sx, sy, sz, ry, rz);
+      gl.uniformMatrix4fv(uMVP, false, mat4Mul(vp, m));
       gl.uniformMatrix4fv(uModel, false, m);
       gl.uniform3fv(uColor, color);
       gl.uniform1f(uEmissive, emissive);
@@ -1143,220 +1080,268 @@
     }
 
     function updateGame(dt) {
+      animTick += dt * 4;
+
+      // Scroll 3D stars gently
+      for (const s of stars) {
+        s.z += dt * (gameState === "playing" ? 11 : 4);
+        if (s.z > 10) {
+          s.z = -46;
+          s.x = (Math.random() - 0.5) * 44;
+        }
+      }
+
       if (gameState !== "playing") return;
 
       const lvl = LEVELS[levelIdx];
-      const curSpeed = lvl.speed + (boost > 0 ? 9.0 : 0);
-      if (boost > 0) boost -= dt;
       if (invuln > 0) invuln -= dt;
       if (shake > 0) shake = Math.max(0, shake - dt * 1.4);
+      if (fireCooldown > 0) fireCooldown -= dt;
 
-      progressZ += curSpeed * dt;
-      score += curSpeed * dt * multiplier * 1.5;
-      runAnim += dt * (curSpeed * 0.65);
-
-      // Smooth lane movement
-      const targetX = LANE_X[lane];
-      playerX += (targetX - playerX) * Math.min(1, dt * 15);
-
-      // Jump physics
-      if (playerY > 0 || playerVy > 0) {
-        playerY += playerVy * dt;
-        playerVy -= 34.0 * dt;
-        if (playerY <= 0) { playerY = 0; playerVy = 0; }
+      // Ship movement (comfortable, responsive)
+      const moveSpeed = 11.5;
+      if (keys.left) {
+        shipX = Math.max(-ARENA_HALF_W, shipX - moveSpeed * dt);
+        shipTilt = 0.28;
+      } else if (keys.right) {
+        shipX = Math.min(ARENA_HALF_W, shipX + moveSpeed * dt);
+        shipTilt = -0.28;
+      } else {
+        shipTilt *= 0.82;
       }
 
-      // Check Reading Gates
-      let activeGate = null;
-      for (const g of gates) {
-        const dz = g.z - progressZ;
-        if (!g.resolved && dz < 55 && dz > -1.0) {
-          activeGate = g;
+      // Fire laser
+      if (keys.fire && fireCooldown <= 0) {
+        fireCooldown = 0.24;
+        bullets.push({ x: shipX, z: SHIP_Z - 1.1, vz: -28, fromPlayer: true });
+        sfx.laser();
+      }
+
+      // Update Bullets
+      for (const b of bullets) {
+        b.z += b.vz * dt;
+      }
+      bullets = bullets.filter(b => b.z > -28 && b.z < 12);
+
+      // Update Arcade Aliens
+      if (aliens.length > 0) {
+        let hitEdge = false;
+        for (const a of aliens) {
+          if (!a.alive) continue;
+          a.x += alienDir * lvl.alienSpeed * dt;
+          if (Math.abs(a.x) > ARENA_HALF_W) hitEdge = true;
         }
-        if (!g.resolved && dz <= 0.8 && dz > -2.5) {
-          g.resolved = true;
-          if (lane === g.ans) {
-            multiplier = Math.min(5, multiplier + 1);
-            score += 120 * multiplier;
-            save.coins += 5;
-            runCoins += 5;
-            boost = 1.1;
-            sfx.good();
-            flash(`¡CORRECTO! +${120 * multiplier} pts`, "#34d399");
-            spawnBurst3D(playerX, playerY + 1.2, 0, [0.1, 0.9, 0.45], 20);
-            persistSave();
-          } else {
-            loseLife("¡Puerta equivocada!");
+        if (hitEdge) {
+          alienDir *= -1;
+          for (const a of aliens) {
+            if (a.alive) a.z += 1.05;
+          }
+        }
+
+        // Alien firing
+        alienFireTimer -= dt;
+        if (alienFireTimer <= 0) {
+          alienFireTimer = lvl.fireRate;
+          const living = aliens.filter(a => a.alive);
+          if (living.length > 0) {
+            const shooter = living[Math.floor(Math.random() * living.length)];
+            bullets.push({ x: shooter.x, z: shooter.z + 0.8, vz: 10.5 + levelIdx * 0.4, fromPlayer: false });
+          }
+        }
+
+        // Check if aliens reached ship line
+        for (const a of aliens) {
+          if (a.alive && a.z >= SHIP_Z - 1.2) {
+            a.alive = false;
+            loseLife("¡Invasión alienígena!");
           }
         }
       }
 
-      const banner = document.getElementById("reading-banner");
-      if (activeGate) {
-        banner.classList.add("active");
-        document.getElementById("reading-text").textContent = activeGate.q;
-        const pct = Math.max(0, Math.min(100, ((activeGate.z - progressZ) / 55) * 100));
+      // Update Reading Wave (slow, readable descent!)
+      if (readingWave && !readingWave.resolved) {
+        readingWave.z += lvl.readSpeed * dt;
+        const pct = Math.max(0, Math.min(100, ((SHIP_Z - 1.5 - readingWave.z) / (SHIP_Z - 1.5 - readingWave.startZ)) * 100));
         document.getElementById("reading-bar-fill").style.width = pct + "%";
-      } else {
-        banner.classList.remove("active");
-      }
 
-      // Obstacles collision
-      for (const o of obstacles) {
-        if (o.hit) continue;
-        const dz = o.z - progressZ;
-        if (Math.abs(dz) < 1.15 && Math.abs(playerX - LANE_X[o.lane]) < 1.15) {
-          if (o.type === "low" && playerY > 1.05) continue; // Jumped cleanly!
-          o.hit = true;
-          loseLife("¡Choque!");
+        if (readingWave.z >= SHIP_Z - 1.5) {
+          readingWave.resolved = true;
+          document.getElementById("reading-banner").classList.remove("active");
+          loseLife("¡Se acabó el tiempo de lectura!");
+          setTimeout(() => { if (gameState === "playing") advanceWave(); }, 600);
         }
       }
 
-      // Coins collection
-      for (const c of coins3d) {
-        if (c.taken) continue;
-        const dz = c.z - progressZ;
-        if (Math.abs(dz) < 1.3 && Math.abs(playerX - LANE_X[c.lane]) < 1.2 && Math.abs((playerY + 0.8) - c.y) < 1.4) {
-          c.taken = true;
-          save.coins += 2;
-          runCoins += 2;
-          score += 25 * multiplier;
+      // Bullet Collisions
+      for (const b of bullets) {
+        if (b.dead) continue;
+        if (b.fromPlayer) {
+          // Hit arcade alien
+          for (const a of aliens) {
+            if (a.alive && Math.abs(b.x - a.x) < 1.05 && Math.abs(b.z - a.z) < 1.05) {
+              a.alive = false;
+              b.dead = true;
+              score += 50 * multiplier;
+              sfx.boom();
+              burst(a.x, 0.6, a.z, a.color, 12);
+              if (Math.random() < 0.35) drops.push({ x: a.x, z: a.z });
+              break;
+            }
+          }
+          // Hit reading target
+          if (!b.dead && readingWave && !readingWave.resolved && Math.abs(b.z - readingWave.z) < 1.2) {
+            for (let l = 0; l < 3; l++) {
+              if (Math.abs(b.x - READ_X[l]) < 2.0) {
+                b.dead = true;
+                readingWave.resolved = true;
+                document.getElementById("reading-banner").classList.remove("active");
+                if (l === readingWave.ans) {
+                  multiplier = Math.min(5, multiplier + 1);
+                  score += 150 * multiplier;
+                  save.coins += 6;
+                  runCoins += 6;
+                  sfx.good();
+                  flash(`¡CORRECTO! +${150 * multiplier} pts`, "#34d399");
+                  burst(READ_X[l], 0.8, readingWave.z, [0.1, 0.9, 0.45], 20);
+                  persistSave();
+                } else {
+                  loseLife("¡Marcianito equivocado!");
+                }
+                setTimeout(() => { if (gameState === "playing") advanceWave(); }, 650);
+                break;
+              }
+            }
+          }
+        } else {
+          // Alien shot hits player
+          if (Math.abs(b.x - shipX) < 1.15 && Math.abs(b.z - SHIP_Z) < 1.0) {
+            b.dead = true;
+            loseLife("¡Impacto láser!");
+          }
+        }
+      }
+      bullets = bullets.filter(b => !b.dead);
+
+      // Drops (coins)
+      for (const d of drops) {
+        d.z += 6.5 * dt;
+        if (Math.abs(d.x - shipX) < 1.3 && Math.abs(d.z - SHIP_Z) < 1.2) {
+          d.taken = true;
+          save.coins += 3;
+          runCoins += 3;
+          score += 30 * multiplier;
           sfx.coin();
-          spawnBurst3D(LANE_X[c.lane], c.y, 0, [1.0, 0.82, 0.15], 8);
           persistSave();
         }
       }
+      drops = drops.filter(d => !d.taken && d.z < 11);
 
       // Particles
-      particles3d = particles3d.filter(p => {
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.z += p.vz * dt;
-        p.vy -= 18 * dt;
-        p.life -= dt;
+      particles = particles.filter(p => {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        p.vy -= 14 * dt; p.life -= dt;
         return p.life > 0;
       });
 
-      // Level complete?
-      if (progressZ >= lvl.length) {
-        if (levelIdx < LEVELS.length - 1) {
-          levelIdx++;
-          if (levelIdx > save.bestLevel) save.bestLevel = levelIdx;
-          progressZ = 0;
-          score += 300 * multiplier;
-          sfx.win();
-          flash(`🚀 ¡NIVEL ${levelIdx + 1}: ${LEVELS[levelIdx].name}!`, "#fde047");
-          generateLevelObjects(levelIdx);
-          persistSave();
-        } else {
-          showVictoryOverlay();
-        }
+      // Check arcade wave cleared
+      if (!readingWave && aliens.length > 0 && aliens.every(a => !a.alive)) {
+        advanceWave();
       }
 
       updateHUD();
     }
 
+    function advanceWave() {
+      if (waveIdx < 3) {
+        startWave(waveIdx + 1);
+      } else {
+        if (levelIdx < LEVELS.length - 1) {
+          levelIdx++;
+          if (levelIdx > save.bestLevel) save.bestLevel = levelIdx;
+          score += 250 * multiplier;
+          sfx.win();
+          flash(`🚀 ¡NIVEL ${levelIdx + 1}: ${LEVELS[levelIdx].name}!`, "#fde047");
+          persistSave();
+          startWave(0);
+        } else {
+          showVictoryOverlay();
+        }
+      }
+    }
+
     function render3D() {
-      const lvl = LEVELS[levelIdx];
-      gl.clearColor(lvl.sky[0], lvl.sky[1], lvl.sky[2], 1.0);
+      gl.clearColor(0.02, 0.03, 0.09, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform3fv(uFogColor, lvl.sky);
 
       const aspect = canvas.width / Math.max(1, canvas.height);
-      const fov = boost > 0 ? 1.15 : 1.02;
-      const proj = mat4Perspective(fov, aspect, 0.1, 130);
-
+      const proj = mat4Perspective(0.95, aspect, 0.1, 100);
       const sx = shake > 0 ? (Math.random() - 0.5) * shake : 0;
       const sy = shake > 0 ? (Math.random() - 0.5) * shake : 0;
-      const view = mat4LookAt(
-        [playerX * 0.45 + sx, 4.4 + playerY * 0.35 + sy, 7.2],
-        [playerX * 0.55, 1.5 + playerY * 0.4, -14],
-        [0, 1, 0]
-      );
+      const view = mat4LookAt([sx, 11.5 + sy, 17.5], [0, 0, -4.0], [0, 1, 0]);
       const vp = mat4Mul(proj, view);
 
-      // Scrolling 3D track segments & side pillars
-      const segStart = Math.floor(progressZ / 10) * 10;
-      for (let z = segStart - 10; z < segStart + 100; z += 10) {
-        const relZ = -(z - progressZ);
-        drawBox(vp, 0, -0.25, relZ, 8.8, 0.5, 10.0, lvl.track);
-        drawBox(vp, -4.55, 0.05, relZ, 0.35, 0.4, 10.0, lvl.trim, 0, 0, null, 0.15);
-        drawBox(vp,  4.55, 0.05, relZ, 0.35, 0.4, 10.0, lvl.trim, 0, 0, null, 0.15);
-        // Lane dividers
-        drawBox(vp, -1.3, 0.02, relZ, 0.12, 0.05, 6.0, lvl.trim, 0, 0, null, 0.1);
-        drawBox(vp,  1.3, 0.02, relZ, 0.12, 0.05, 6.0, lvl.trim, 0, 0, null, 0.1);
-        // Side scenery towers
-        drawBox(vp, -8.5, 2.5, relZ, 2.2, 6.0, 2.2, lvl.trim);
-        drawBox(vp,  8.5, 2.5, relZ, 2.2, 6.0, 2.2, lvl.trim);
+      // 3D Starfield
+      for (const s of stars) {
+        drawBox(vp, s.x, s.y - 3, s.z, 0.16, 0.16, 0.5, [0.75, 0.88, 1.0], 0, 0, null, 0.6);
       }
 
-      // Obstacles
-      for (const o of obstacles) {
-        const relZ = -(o.z - progressZ);
-        if (relZ < -95 || relZ > 8) continue;
-        const ox = LANE_X[o.lane];
-        if (o.type === "low") {
-          drawBox(vp, ox, 0.55, relZ, 2.0, 0.9, 0.7, [0.96, 0.18, 0.28], 0, 0, null, 0.35);
-        } else {
-          drawBox(vp, ox, 1.8, relZ, 1.9, 3.6, 1.2, [0.85, 0.15, 0.22], 0, 0, null, 0.2);
-        }
+      // Arena Neon Side Rails
+      const lvl = LEVELS[levelIdx];
+      drawBox(vp, -ARENA_HALF_W - 1.3, 0, -4, 0.25, 0.25, 30, lvl.theme, 0, 0, null, 0.45);
+      drawBox(vp,  ARENA_HALF_W + 1.3, 0, -4, 0.25, 0.25, 30, lvl.theme, 0, 0, null, 0.45);
+
+      // Arcade Aliens (3D pixel-invader shapes)
+      for (const a of aliens) {
+        if (!a.alive) continue;
+        const bob = Math.sin(animTick + a.x) * 0.12;
+        drawBox(vp, a.x, 0.6 + bob, a.z, 1.2, 0.7, 0.8, a.color, 0, 0, null, 0.25);
+        drawBox(vp, a.x - 0.55, 0.95 + bob, a.z, 0.3, 0.3, 0.4, a.color, 0, 0, null, 0.25);
+        drawBox(vp, a.x + 0.55, 0.95 + bob, a.z, 0.3, 0.3, 0.4, a.color, 0, 0, null, 0.25);
+        // Glowing eyes
+        drawBox(vp, a.x - 0.28, 0.65 + bob, a.z + 0.42, 0.2, 0.2, 0.1, [1, 1, 1], 0, 0, null, 0.7);
+        drawBox(vp, a.x + 0.28, 0.65 + bob, a.z + 0.42, 0.2, 0.2, 0.1, [1, 1, 1], 0, 0, null, 0.7);
       }
 
-      // Coins
-      for (const c of coins3d) {
-        if (c.taken) continue;
-        const relZ = -(c.z - progressZ);
-        if (relZ < -95 || relZ > 8) continue;
-        drawBox(vp, LANE_X[c.lane], c.y + Math.sin(runAnim * 0.5 + c.z) * 0.15, relZ, 0.65, 0.65, 0.2, [1.0, 0.82, 0.1], runAnim * 0.6, 0, null, 0.35);
-      }
-
-      // 3D Reading Gates
-      for (const g of gates) {
-        const relZ = -(g.z - progressZ);
-        if (relZ < -95 || relZ > 8 || g.resolved) continue;
+      // Reading Wave Aliens with 3D Word Signs
+      if (readingWave && !readingWave.resolved) {
         for (let l = 0; l < 3; l++) {
-          const tex = getTextTex(g.opts[l], "#0f172a", "#38bdf8");
-          drawBox(vp, LANE_X[l], 1.7, relZ, 2.3, 1.6, 0.28, [1, 1, 1], 0, 0, tex, 0.4);
-          // Gate posts
-          drawBox(vp, LANE_X[l] - 1.15, 1.5, relZ, 0.18, 3.0, 0.35, lvl.trim, 0, 0, null, 0.25);
-          drawBox(vp, LANE_X[l] + 1.15, 1.5, relZ, 0.18, 3.0, 0.35, lvl.trim, 0, 0, null, 0.25);
+          const rx = READ_X[l];
+          const rz = readingWave.z;
+          const tex = getSignTex(readingWave.opts[l]);
+          drawBox(vp, rx, 1.0, rz, 3.6, 1.8, 0.35, [1, 1, 1], 0, 0, tex, 0.45);
+          // Alien saucer above sign
+          drawBox(vp, rx, 2.25, rz, 1.6, 0.55, 0.9, [0.96, 0.35, 0.55], 0, 0, null, 0.35);
         }
       }
 
-      // Finish Portal
-      const portalZ = -(lvl.length - progressZ);
-      if (portalZ > -95 && portalZ < 10) {
-        drawBox(vp, 0, 2.5, portalZ, 7.6, 5.0, 0.5, [0.66, 0.33, 0.97], 0, 0, null, 0.5);
+      // Bullets
+      const sk = SHIPS.find(s => s.id === save.equippedSkin) || SHIPS[0];
+      for (const b of bullets) {
+        const col = b.fromPlayer ? sk.laser : [1.0, 0.22, 0.35];
+        drawBox(vp, b.x, 0.55, b.z, 0.22, 0.22, 0.9, col, 0, 0, null, 0.7);
       }
 
-      // 3D Bear Player (blinks when invulnerable)
+      // Coin Drops
+      for (const d of drops) {
+        drawBox(vp, d.x, 0.55, d.z, 0.65, 0.65, 0.2, [1.0, 0.84, 0.12], animTick, 0, null, 0.45);
+      }
+
+      // Player 3D Bear Starfighter
       if (invuln <= 0 || Math.floor(invuln * 14) % 2 === 0) {
-        const sk = SKINS.find(s => s.id === save.equippedSkin) || SKINS[0];
-        const py = playerY;
-        const swing = playerY > 0.05 ? 0.5 : Math.sin(runAnim) * 0.55;
-        // Shadow
-        drawBox(vp, playerX, 0.03, 0, 1.0, 0.04, 1.0, [0.05, 0.05, 0.08]);
-        // Legs
-        drawBox(vp, playerX - 0.26, py + 0.32, 0, 0.32, 0.65, 0.36, sk.body, 0, swing);
-        drawBox(vp, playerX + 0.26, py + 0.32, 0, 0.32, 0.65, 0.36, sk.body, 0, -swing);
-        // Torso
-        drawBox(vp, playerX, py + 1.0, 0, 0.95, 0.9, 0.6, sk.body);
-        drawBox(vp, playerX, py + 1.0, -0.31, 0.55, 0.55, 0.05, sk.belly);
-        // Arms
-        drawBox(vp, playerX - 0.62, py + 1.0, 0, 0.24, 0.72, 0.28, sk.body, 0, -swing);
-        drawBox(vp, playerX + 0.62, py + 1.0, 0, 0.24, 0.72, 0.28, sk.body, 0, swing);
-        // Head & Ears
-        drawBox(vp, playerX, py + 1.78, 0, 0.88, 0.78, 0.78, sk.body);
-        drawBox(vp, playerX - 0.35, py + 2.25, 0, 0.26, 0.26, 0.2, sk.body);
-        drawBox(vp, playerX + 0.35, py + 2.25, 0, 0.26, 0.26, 0.2, sk.body);
-        if (sk.hat) {
-          drawBox(vp, playerX, py + 2.30, 0, 0.92, 0.26, 0.82, sk.hat, 0, 0, null, 0.25);
-        }
+        // Hull & Nose
+        drawBox(vp, shipX, 0.5, SHIP_Z, 0.85, 0.55, 1.8, sk.hull, 0, shipTilt);
+        // Wings
+        drawBox(vp, shipX, 0.42, SHIP_Z + 0.3, 2.4, 0.18, 0.85, sk.wing, 0, shipTilt);
+        // Bear Cockpit
+        drawBox(vp, shipX, 0.95, SHIP_Z + 0.1, 0.6, 0.5, 0.6, [0.58, 0.27, 0.08], 0, shipTilt);
+        // Twin Thrusters
+        drawBox(vp, shipX - 0.55, 0.45, SHIP_Z + 0.95, 0.24, 0.24, 0.35, [0.2, 0.85, 1.0], 0, 0, null, 0.8);
+        drawBox(vp, shipX + 0.55, 0.45, SHIP_Z + 0.95, 0.24, 0.24, 0.35, [0.2, 0.85, 1.0], 0, 0, null, 0.8);
       }
 
-      // 3D Particles
-      for (const p of particles3d) {
-        drawBox(vp, p.x, p.y, p.z, 0.22, 0.22, 0.22, p.color, runAnim, runAnim, null, 0.45);
+      // Explosions
+      for (const p of particles) {
+        drawBox(vp, p.x, p.y, p.z, 0.26, 0.26, 0.26, p.color, animTick, animTick, null, 0.6);
       }
     }
 
